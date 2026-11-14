@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOCKER // DECK — EN05 Bluetooth E-Paper Controller</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #151820;
+      --panel-hi: #1d222d;
+      --border: #2c3344;
+      --yellow: #ffd600;
+      --red: #ff2a2a;
+      --white: #f4f5f7;
+      --muted: #8b95a8;
+      --green: #00e676;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 214, 0, 0.06), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(255, 42, 42, 0.06), transparent 35%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: var(--white);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Cyberdeck Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-left: 6px solid var(--yellow);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      background: var(--yellow);
+      color: #000;
+      font-weight: 800;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 16px;
+      border: 2px solid var(--border);
+      background: var(--panel-hi);
+      color: var(--white);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+    }
+
+    .btn-primary:hover {
+      background: #ffe033;
+      color: #000;
+      box-shadow: 0 0 16px rgba(255, 214, 0, 0.35);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: #ff4d4d;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255, 42, 42, 0.4);
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 20px;
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--yellow);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    /* E-Paper Bezel & Canvas Preview */
+    .epaper-housing {
+      background: #222631;
+      border: 3px solid #394154;
+      border-radius: 8px;
+      padding: 18px 18px 22px 18px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 10px 28px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .epaper-bezel-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    canvas#epdPreview {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 250 / 122;
+      image-rendering: pixelated;
+      border: 2px solid #000;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: #0e1016;
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--white);
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--yellow);
+      background: var(--panel-hi);
+    }
+
+    .preset-dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border: 1px solid #000;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--yellow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: #1a1f2b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    /* Icon & Theme Selectors */
+    .selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 7px 11px;
+      background: #0e1016;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .opt-pill.active {
+      border-color: var(--yellow);
+      background: rgba(255, 214, 0, 0.14);
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    .action-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .log-box {
+      margin-top: 14px;
+      background: #090b0e;
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      max-height: 110px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: #0e1016;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-tag">EN05 // V1.11</span>
+        <div>
+          <h1>Locker Cyberdeck Controller</h1>
+          <div class="brand-sub">Seeed XIAO nRF52840 Plus &bull; 2.13" 4-Color BWRY E-Paper (250&times;122)</div>
+        </div>
+      </div>
+
+      <div class="conn-bar">
+        <div class="status-pill">
+          <span class="dot" id="connDot"></span>
+          <span id="connLabel">DISCONNECTED</span>
+        </div>
+        <button class="btn btn-primary" id="btnBle">Bluetooth Connect</button>
+        <button class="btn" id="btnUsb" title="Update directly over USB cable">USB Serial Connect</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Live 4-Color E-Paper Simulator & Telemetry -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Live 4-Color E-Paper Preview (250&times;122)</span>
+            <span id="rotBadge" style="color: var(--muted); font-size: 0.72rem;">ROT: 3 (STANDARD)</span>
+          </div>
+
+          <div class="epaper-housing">
+            <div class="epaper-bezel-top">
+              <span>2.13" QUADRUPLE COLOR (B/W/R/Y)</span>
+              <span>JD79676 DRIVER</span>
+            </div>
+            <canvas id="epdPreview" width="250" height="122"></canvas>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="stat-box">
+              <div class="stat-label">Locker Battery</div>
+              <div class="stat-val" id="statBat">--% (-- V)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Screen Updates</div>
+              <div class="stat-val" id="statUpd">#1</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Link Mode</div>
+              <div class="stat-val" id="statLink">STANDBY</div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-danger" style="flex: 1; justify-content: center; font-size: 0.92rem;" id="btnPush">
+              Transmit to Locker E-Paper
+            </button>
+            <button class="btn" id="btnFlip" title="Flip screen 180 degrees for left/right locker mounting">
+              Flip 180&deg;
+            </button>
+          </div>
+
+          <div class="log-box" id="logBox">// Ready. Click "Bluetooth Connect" (or "USB Serial Connect" while plugged in) to link with LOCKER-EN05.</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Status Presets & Note Editor -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>1. Quick Status Presets</span>
+            <span style="color: var(--muted); font-size: 0.7rem;">OR PRESS KEY1 ON LOCKER</span>
+          </div>
+
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="applyPreset(0)">
+              <span>IN OFFICE</span>
+              <span class="preset-dot" style="background: #ffd600;"></span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset(1)">
+              <span>IN A MEETING</span>
+              <span class="preset-dot" style="background: #ff2a2a;"></span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset(2)">
+              <span>OUT TO LUNCH</span>
+              <span class="preset-dot" style="background: #ffd600;"></span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset(3)">
+              <span>DEEP FOCUS</span>
+              <span class="preset-dot" style="background: #000000; border-color: #ffd600;"></span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset(4)">
+              <span>DO NOT DISTURB</span>
+              <span class="preset-dot" style="background: #ff2a2a;"></span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset(5)">
+              <span>GONE FOR DAY</span>
+              <span class="preset-dot" style="background: #000000; border-color: #fff;"></span>
+            </button>
+          </div>
+
+          <div class="card-title">
+            <span>2. Custom Status &amp; Note to Whoever</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>
+                <span>Status Headline</span>
+                <span id="cntStatus">9/22</span>
+              </label>
+              <input type="text" id="inpStatus" maxlength="22" value="IN OFFICE" />
+            </div>
+
+            <div class="form-group">
+              <label>
+                <span>Location / ETA Sub-Tag</span>
+                <span id="cntSubtag">14/20</span>
+              </label>
+              <input type="text" id="inpSubtag" maxlength="20" value="@ DESK / AVAIL" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Locker Callsign / Nameplate</span>
+              <span id="cntOwner">12/18</span>
+            </label>
+            <input type="text" id="inpOwner" maxlength="18" value="LCKR // EN05" />
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Visitor Note / Message Board (Use ~ or Enter for line breaks; ";" in Pinboard mode)</span>
+              <span id="cntNote">56/140</span>
+            </label>
+            <textarea id="inpNote" maxlength="140">Drop packages or notes here! Ping me on chat if urgent.</textarea>
+            <div class="chip-bar">
+              <button class="chip" type="button" onclick="setNote('Drop packages or mail on the top shelf. Thanks!')">+ Package Drop</button>
+              <button class="chip" type="button" onclick="setNote('In Lab 2 right now — call or Slack me if urgent!')">+ In Lab 2</button>
+              <button class="chip" type="button" onclick="setNote('Grab a snack or Spare Cable from the locker box!')">+ Free Snacks</button>
+              <button class="chip" type="button" onclick="setNote('Check Lab Temp; Return Multimeter; Charge LiPo; Lock Cabinet', 2)">+ 4-Item Checklist</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><span>Display Layout Mode (KEY2 on Locker)</span></label>
+            <div class="selector-row" id="modeSelector">
+              <button type="button" class="opt-pill active" data-val="0">0: Cyberdeck HUD</button>
+              <button type="button" class="opt-pill" data-val="1">1: Big Sticky Note</button>
+              <button type="button" class="opt-pill" data-val="2">2: 4-Slot Pinboard</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><span>4-Color Accent Theme</span></label>
+            <div class="selector-row" id="accentSelector">
+              <button type="button" class="opt-pill active" data-val="0">Cyber Yellow</button>
+              <button type="button" class="opt-pill" data-val="1">Hazard Red</button>
+              <button type="button" class="opt-pill" data-val="2">Stealth Black</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label><span>16&times;16 Pixel-Art Badge Icon</span></label>
+            <div class="selector-row" id="iconSelector">
+              <button type="button" class="opt-pill active" data-val="0">Target</button>
+              <button type="button" class="opt-pill" data-val="1">Alert</button>
+              <button type="button" class="opt-pill" data-val="2">Coffee</button>
+              <button type="button" class="opt-pill" data-val="3">Terminal</button>
+              <button type="button" class="opt-pill" data-val="4">Shield</button>
+              <button type="button" class="opt-pill" data-val="5">Mail</button>
+              <button type="button" class="opt-pill" data-val="6">Bolt</button>
+              <button type="button" class="opt-pill" data-val="7">Moon</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Exact 16x16 Pixel Art Icons matching LockerBadge.ino ---
+    const ICONS_16 = [
+      [0x0180,0x0180,0x0FF0,0x1C38,0x300C,0x23C4,0x6666,0xFDBF,0xFDBF,0x6666,0x23C4,0x300C,0x1C38,0x0FF0,0x0180,0x0180],
+      [0x0180,0x03C0,0x03C0,0x0660,0x0660,0x0DB0,0x0DB0,0x1998,0x1998,0x318C,0x300C,0x6186,0x6186,0xC003,0xFFFF,0x7FFE],
+      [0x0440,0x0880,0x0440,0x0000,0x7FF0,0x401C,0x4014,0x4014,0x4014,0x401C,0x4010,0x2020,0x1FC0,0x0000,0xFFFC,0x0000],
+      [0x3FFC,0x4002,0x5FFA,0x500A,0x560A,0x530A,0x518A,0x530A,0x567A,0x500A,0x5FFA,0x4002,0x7FFE,0xFFFF,0x8001,0xFFFF],
+      [0x07E0,0x0C30,0x1818,0x1818,0x1818,0x1818,0x7FFE,0xFFFF,0xFFFF,0xFE7F,0xFC3F,0xFE7F,0xFE7F,0xFFFF,0xFFFF,0x7FFE],
+      [0x0000,0xFFFF,0xC003,0xA005,0x9009,0x8811,0x8421,0x8241,0x8181,0x8811,0x9009,0xA005,0xC003,0xFFFF,0x0000,0x0000],
+      [0x0060,0x00E0,0x01C0,0x0380,0x0700,0x0FFC,0x1FFC,0x0078,0x00F0,0x3FE0,0x3FC0,0x0380,0x0700,0x0E00,0x1C00,0x1800],
+      [0x03E0,0x0F84,0x1E0E,0x3C04,0x3800,0x7820,0x7870,0x7820,0x7800,0x3C00,0x3E00,0x1F06,0x0FDE,0x07FC,0x01F0,0x0000]
+    ];
+
+    const PRESETS = [
+      { status: "IN OFFICE",      subtag: "@ DESK / AVAIL", accent: 0, icon: 0 },
+      { status: "IN A MEETING",   subtag: "BACK SOON",      accent: 1, icon: 1 },
+      { status: "OUT TO LUNCH",   subtag: "BACK ~30 MIN",   accent: 0, icon: 2 },
+      { status: "DEEP FOCUS",     subtag: "PING ON SLACK",  accent: 2, icon: 3 },
+      { status: "DO NOT DISTURB", subtag: "URGENT ONLY",    accent: 1, icon: 4 },
+      { status: "GONE FOR DAY",   subtag: "SEE YOU TMRW",   accent: 2, icon: 7 }
+    ];
+
+    // Native 4-color E-Paper palette
+    const COL = {
+      BLACK:  "#111318",
+      WHITE:  "#f4f5f0",
+      RED:    "#d92323",
+      YELLOW: "#f5c400"
+    };
+
+    let state = {
+      status: "IN OFFICE",
+      subtag: "@ DESK / AVAIL",
+      owner:  "LCKR // EN05",
+      note:   "Drop packages or notes here! Ping me on chat if urgent.",
+      accent: 0,
+      icon:   0,
+      mode:   0,
+      rot:    3,
+      batPct: 98,
+      batMv:  4140,
+      upd:    1
+    };
+
+    // --- BLE & Web Serial State ---
+    const NUS_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    let bleDevice = null;
+    let bleRxChar = null;
+    let serialPort = null;
+    let serialWriter = null;
+    let rxBuffer = "";
+
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const ts = new Date().toLocaleTimeString();
+      box.textContent = `[${ts}] ${msg}\n` + box.textContent;
+    }
+
+    function setConnectedUI(modeName) {
+      const dot = document.getElementById("connDot");
+      const lbl = document.getElementById("connLabel");
+      const link = document.getElementById("statLink");
+      if (modeName) {
+        dot.classList.add("online");
+        lbl.textContent = modeName;
+        link.textContent = modeName;
+      } else {
+        dot.classList.remove("online");
+        lbl.textContent = "DISCONNECTED";
+        link.textContent = "STANDBY";
+      }
+    }
+
+    // --- Canvas 250x122 4-Color Renderer ---
+    const canvas = document.getElementById("epdPreview");
+    const ctx = canvas.getContext("2d");
+
+    function fillRect(x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function strokeRect(x, y, w, h, c) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
+
+    function drawHazard(x, y, w, h, c1, c2, sw) {
+      fillRect(x, y, w, h, c2);
+      ctx.fillStyle = c1;
+      for (let i = -h; i < w; i += sw * 2) {
+        for (let s = 0; s < sw; s++) {
+          for (let r = 0; r < h; r++) {
+            const px = x + i + s + r;
+            if (px >= x && px < x + w) {
+              ctx.fillRect(px, y + r, 1, 1);
+            }
+          }
+        }
+      }
+    }
+
+    function drawIcon16(x, y, idx, fg, bg) {
+      const rows = ICONS_16[idx % 8];
+      for (let r = 0; r < 16; r++) {
+        const bits = rows[r];
+        for (let c = 0; c < 16; c++) {
+          ctx.fillStyle = (bits & (0x8000 >> c)) ? fg : bg;
+          ctx.fillRect(x + c, y + r, 1, 1);
+        }
+      }
+    }
+
+    function drawText(str, x, y, size, fg, align = "left") {
+      ctx.fillStyle = fg;
+      ctx.font = `bold ${size * 8}px monospace`;
+      ctx.textBaseline = "top";
+      ctx.textAlign = align;
+      ctx.fillText(str, x, y);
+    }
+
+    function drawBattery(x, y, pct) {
+      const col = pct <= 20 ? COL.RED : COL.YELLOW;
+      strokeRect(x, y, 18, 9, COL.WHITE);
+      fillRect(x + 18, y + 2, 2, 5, COL.WHITE);
+      const bars = Math.max(pct > 0 ? 2 : 0, Math.floor((pct * 14) / 100));
+      if (bars > 0) fillRect(x + 2, y + 2, bars, 5, col);
+      drawText(`${pct}%`, x - 3, y + 1, 1, col, "right");
+    }
+
+    function drawWrapped(text, x, y, maxW, maxH, size, fg) {
+      const charW = 6 * size;
+      const lineH = size === 1 ? 10 : 18;
+      const maxCols = Math.max(1, Math.floor(maxW / charW));
+      const maxLines = Math.max(1, Math.floor(maxH / lineH));
+
+      const normalized = text.replace(/~/g, "\n");
+      const rawLines = normalized.split("\n");
+      let curLine = 0;
+
+      for (const raw of rawLines) {
+        let words = raw.split(" ");
+        let line = "";
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (test.length <= maxCols) {
+            line = test;
+          } else {
+            if (curLine < maxLines) {
+              drawText(line, x, y + curLine * lineH, size, fg);
+              curLine++;
+            }
+            line = w.slice(0, maxCols);
+          }
+        }
+        if (line && curLine < maxLines) {
+          drawText(line, x, y + curLine * lineH, size, fg);
+          curLine++;
+        }
+      }
+    }
+
+    function renderPreview() {
+      const W = 250, H = 122;
+      fillRect(0, 0, W, H, COL.WHITE);
+
+      if (state.mode === 0) {
+        // Mode 0: Cyberdeck Tactical HUD
+        fillRect(0, 0, W, 17, COL.BLACK);
+        fillRect(2, 2, 78, 13, COL.YELLOW);
+        drawText(state.owner, 5, 4, 1, COL.BLACK);
+        if (state.subtag) drawText(state.subtag, 86, 4, 1, COL.WHITE);
+        drawBattery(W - 23, 4, state.batPct);
+
+        let bannerBg = COL.YELLOW, bannerFg = COL.BLACK, badgeCol = COL.RED;
+        if (state.accent === 1) { bannerBg = COL.RED; bannerFg = COL.WHITE; badgeCol = COL.YELLOW; }
+        else if (state.accent === 2) { bannerBg = COL.BLACK; bannerFg = COL.YELLOW; badgeCol = COL.RED; }
+
+        drawHazard(3, 20, 32, 28, COL.RED, COL.BLACK, 4);
+        fillRect(7, 22, 24, 24, COL.BLACK);
+        drawIcon16(11, 26, state.icon, COL.YELLOW, COL.BLACK);
+
+        fillRect(37, 20, 209, 28, bannerBg);
+        strokeRect(37, 20, 209, 28, COL.BLACK);
+        strokeRect(38, 21, 207, 26, COL.BLACK);
+
+        ctx.fillStyle = badgeCol;
+        ctx.beginPath();
+        ctx.moveTo(238, 20); ctx.lineTo(246, 20); ctx.lineTo(246, 28);
+        ctx.closePath(); ctx.fill();
+
+        const stSize = state.status.length <= 15 ? 2 : 1;
+        drawText(state.status, 45, stSize === 2 ? 26 : 30, stSize, bannerFg);
+
+        // Folder tab
+        fillRect(3, 51, 114, 11, COL.BLACK);
+        fillRect(5, 53, 4, 7, COL.RED);
+        drawText("NOTE TO VISITORS", 13, 53, 1, COL.YELLOW);
+        for (let tx = 134; tx < 244; tx += 8) {
+          fillRect(tx, 56, 4, 3, (tx % 16 === 0) ? COL.RED : COL.BLACK);
+        }
+
+        strokeRect(3, 61, 244, 47, COL.BLACK);
+        fillRect(3, 61, 5, 47, state.accent === 1 ? COL.RED : COL.YELLOW);
+        fillRect(8, 61, 1, 47, COL.BLACK);
+
+        const noteSize = state.note.length <= 34 ? 2 : 1;
+        drawWrapped(state.note, 13, 65, 229, 39, noteSize, COL.BLACK);
+
+        fillRect(0, 110, W, 12, COL.BLACK);
+        drawText("BLE:LOCKER-EN05", 4, 112, 1, COL.YELLOW);
+        drawText(`[K1]STAT [K2]MODE #${state.upd}`, W - 4, 112, 1, COL.WHITE, "right");
+
+      } else if (state.mode === 1) {
+        // Mode 1: Big Sticky Note
+        fillRect(0, 0, W, 20, COL.BLACK);
+        const pillCol = state.accent === 1 ? COL.RED : COL.YELLOW;
+        const pillTxt = state.accent === 1 ? COL.WHITE : COL.BLACK;
+        fillRect(2, 2, 118, 16, pillCol);
+        drawText(state.status, 6, 6, 1, pillTxt);
+        drawText(state.owner, 126, 6, 1, COL.WHITE);
+        drawBattery(W - 23, 6, state.batPct);
+
+        drawHazard(0, 20, W, 5, COL.RED, COL.YELLOW, 6);
+        fillRect(0, 25, W, 1, COL.BLACK);
+
+        strokeRect(2, 27, W - 4, H - 29, COL.BLACK);
+        strokeRect(4, 29, W - 8, H - 33, COL.BLACK);
+
+        const noteSize = state.note.length <= 54 ? 2 : 1;
+        drawWrapped(state.note, 10, 34, W - 20, 72, noteSize, COL.BLACK);
+
+        if (state.subtag) {
+          const tw = state.subtag.length * 6 + 10;
+          fillRect(W - tw - 6, H - 17, tw, 12, COL.YELLOW);
+          strokeRect(W - tw - 6, H - 17, tw, 12, COL.BLACK);
+          drawText(state.subtag, W - tw - 1, H - 15, 1, COL.BLACK);
+        }
+
+      } else {
+        // Mode 2: 4-Slot Pinboard Checklist
+        fillRect(0, 0, W, 18, COL.BLACK);
+        fillRect(2, 2, 18, 14, COL.RED);
+        drawText("!", 9, 5, 1, COL.WHITE);
+        drawText(state.status, 24, 5, 1, COL.YELLOW);
+        drawBattery(W - 23, 5, state.batPct);
+
+        const items = state.note.split(/[;~\n]+/).map(s => s.trim()).filter(Boolean);
+        for (let r = 0; r < 4; r++) {
+          const ry = 21 + r * 22;
+          strokeRect(4, ry, W - 8, 20, COL.BLACK);
+          const tagCol = r === 0 ? COL.RED : (r % 2 === 1 ? COL.YELLOW : COL.BLACK);
+          const tagFg  = tagCol === COL.YELLOW ? COL.BLACK : COL.WHITE;
+          fillRect(4, ry, 20, 20, tagCol);
+          drawText(`0${r + 1}`, 8, ry + 6, 1, tagFg);
+          drawText(items[r] || "---", 29, ry + 6, 1, COL.BLACK);
+        }
+
+        fillRect(0, 110, W, 12, COL.BLACK);
+        drawText(state.owner, 4, 112, 1, COL.YELLOW);
+        drawText(state.subtag, W - 4, 112, 1, COL.WHITE, "right");
+      }
+    }
+
+    // --- UI Sync ---
+    function syncFromInputs() {
+      state.status = document.getElementById("inpStatus").value;
+      state.subtag = document.getElementById("inpSubtag").value;
+      state.owner  = document.getElementById("inpOwner").value;
+      state.note   = document.getElementById("inpNote").value;
+
+      document.getElementById("cntStatus").textContent = `${state.status.length}/22`;
+      document.getElementById("cntSubtag").textContent = `${state.subtag.length}/20`;
+      document.getElementById("cntOwner").textContent  = `${state.owner.length}/18`;
+      document.getElementById("cntNote").textContent   = `${state.note.length}/140`;
+
+      renderPreview();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("inpStatus").value = state.status;
+      document.getElementById("inpSubtag").value = state.subtag;
+      document.getElementById("inpOwner").value  = state.owner;
+      document.getElementById("inpNote").value   = state.note;
+
+      setActivePill("modeSelector", state.mode);
+      setActivePill("accentSelector", state.accent);
+      setActivePill("iconSelector", state.icon);
+
+      document.getElementById("statBat").textContent = `${state.batPct}% (${(state.batMv / 1000).toFixed(2)}V)`;
+      document.getElementById("statUpd").textContent = `#${state.upd}`;
+      document.getElementById("rotBadge").textContent = `ROT: ${state.rot} (${state.rot === 3 ? "STANDARD" : "FLIPPED 180"})`;
+
+      syncFromInputs();
+    }
+
+    function setActivePill(groupId, val) {
+      document.querySelectorAll(`#${groupId} .opt-pill`).forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.val) === Number(val));
+      });
+    }
+
+    function setupPillGroup(groupId, key) {
+      document.querySelectorAll(`#${groupId} .opt-pill`).forEach(btn => {
+        btn.addEventListener("click", () => {
+          state[key] = Number(btn.dataset.val);
+          setActivePill(groupId, state[key]);
+          renderPreview();
+        });
+      });
+    }
+
+    setupPillGroup("modeSelector", "mode");
+    setupPillGroup("accentSelector", "accent");
+    setupPillGroup("iconSelector", "icon");
+
+    ["inpStatus", "inpSubtag", "inpOwner", "inpNote"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncFromInputs);
+    });
+
+    window.applyPreset = function(idx) {
+      const p = PRESETS[idx];
+      state.status = p.status;
+      state.subtag = p.subtag;
+      state.accent = p.accent;
+      state.icon   = p.icon;
+      syncInputsFromState();
+    };
+
+    window.setNote = function(text, modeOverride = null) {
+      document.getElementById("inpNote").value = text;
+      if (modeOverride !== null) {
+        state.mode = modeOverride;
+        setActivePill("modeSelector", state.mode);
+      }
+      syncFromInputs();
+    };
+
+    // --- Parse incoming STATE|... line from board ---
+    function handleIncomingLine(line) {
+      line = line.trim();
+      if (!line) return;
+      log(`RX < ${line}`);
+      if (line.startsWith("STATE|")) {
+        const parts = line.split("|");
+        if (parts.length >= 12) {
+          state.status = parts[1];
+          state.subtag = parts[2];
+          state.owner  = parts[3];
+          state.accent = parseInt(parts[4], 10) || 0;
+          state.icon   = parseInt(parts[5], 10) || 0;
+          state.mode   = parseInt(parts[6], 10) || 0;
+          state.rot    = parseInt(parts[7], 10) || 3;
+          state.batMv  = parseInt(parts[8], 10) || 4100;
+          state.batPct = parseInt(parts[9], 10) || 95;
+          state.upd    = parseInt(parts[10], 10) || 1;
+          state.note   = parts.slice(11).join("|").replace(/~/g, "\n");
+          syncInputsFromState();
+        }
+      }
+    }
+
+    function onChunkReceived(str) {
+      rxBuffer += str;
+      let idx;
+      while ((idx = rxBuffer.indexOf("\n")) >= 0) {
+        const line = rxBuffer.slice(0, idx);
+        rxBuffer = rxBuffer.slice(idx + 1);
+        handleIncomingLine(line);
+      }
+    }
+
+    // --- Send Command (Chunked for BLE MTU safety) ---
+    async function sendCommand(cmdStr) {
+      const full = cmdStr.endsWith("\n") ? cmdStr : (cmdStr + "\n");
+      const bytes = new TextEncoder().encode(full);
+
+      if (bleRxChar) {
+        const chunkSize = 20;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const slice = bytes.slice(i, i + chunkSize);
+          if (bleRxChar.properties.writeWithoutResponse) {
+            await bleRxChar.writeValueWithoutResponse(slice);
+          } else {
+            await bleRxChar.writeValue(slice);
+          }
+          await new Promise(r => setTimeout(r, 18));
+        }
+        log(`TX (BLE) > ${cmdStr}`);
+        return true;
+      }
+
+      if (serialWriter) {
+        await serialWriter.write(bytes);
+        log(`TX (USB) > ${cmdStr}`);
+        return true;
+      }
+
+      log("Not connected! Click 'Bluetooth Connect' or 'USB Serial Connect' first.");
+      return false;
+    }
+
+    // --- Web Bluetooth Connect ---
+    document.getElementById("btnBle").addEventListener("click", async () => {
+      try {
+        if (!navigator.bluetooth) {
+          alert("Web Bluetooth is not enabled in this browser. Use Chrome or Edge (or Bluefy on iOS).");
+          return;
+        }
+        log("Scanning for LOCKER-EN05 via Bluetooth...");
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: "LOCKER" }, { services: [NUS_SERVICE_UUID] }],
+          optionalServices: [NUS_SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          bleRxChar = null;
+          setConnectedUI(null);
+          log("Bluetooth disconnected.");
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE_UUID);
+        bleRxChar = await service.getCharacteristic(NUS_RX_UUID);
+        const txChar = await service.getCharacteristic(NUS_TX_UUID);
+
+        await txChar.startNotifications();
+        txChar.addEventListener("characteristicvaluechanged", (e) => {
+          const chunk = new TextDecoder().decode(e.target.value);
+          onChunkReceived(chunk);
+        });
+
+        setConnectedUI("BLE CONNECTED");
+        log("Connected to LOCKER-EN05 over BLE! Requesting current locker state...");
+        await sendCommand("GET");
+      } catch (err) {
+        log(`BLE Error: ${err.message}`);
+      }
+    });
+
+    // --- Web Serial Connect (Bonus for USB testing) ---
+    document.getElementById("btnUsb").addEventListener("click", async () => {
+      try {
+        if (!navigator.serial) {
+          alert("Web Serial is not supported in this browser. Use Chrome or Edge.");
+          return;
+        }
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 115200 });
+        serialWriter = serialPort.writable.getWriter();
+
+        setConnectedUI("USB CONNECTED");
+        log("Connected over USB Serial! Requesting current locker state...");
+
+        (async () => {
+          const reader = serialPort.readable.getReader();
+          const decoder = new TextDecoder();
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              onChunkReceived(decoder.decode(value));
+            }
+          } catch (e) {
+            log(`USB Read closed: ${e.message}`);
+          }
+        })();
+
+        await sendCommand("GET");
+      } catch (err) {
+        log(`USB Error: ${err.message}`);
+      }
+    });
+
+    // --- Transmit Button ---
+    document.getElementById("btnPush").addEventListener("click", async () => {
+      syncFromInputs();
+      const cleanStatus = state.status.replace(/\|/g, "/") || "IN OFFICE";
+      const cleanSubtag = state.subtag.replace(/\|/g, "/");
+      const cleanOwner  = state.owner.replace(/\|/g, "/") || "LCKR // EN05";
+      const cleanNote   = state.note.replace(/\|/g, "/").replace(/\r?\n/g, "~");
+
+      const packet = `SET|${cleanStatus}|${cleanSubtag}|${cleanOwner}|${state.accent}|${state.icon}|${state.mode}|${cleanNote}`;
+      const ok = await sendCommand(packet);
+      if (ok) {
+        log("Refreshing 4-color E-Paper display (~12s for full 4-color pigment settling)...");
+      }
+    });
+
+    document.getElementById("btnFlip").addEventListener("click", async () => {
+      await sendCommand("FLIP");
+    });
+
+    // Initial render
+    syncInputsFromState();
+  </script>
+</body>
+</html>
