@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LOCKER // DECK — EN05 Bluetooth E-Paper Controller</title>
+  <title>LOCKER // DECK — EN05 Bluetooth E-Paper Studio</title>
   <style>
     :root {
       --bg: #0c0d10;
@@ -35,15 +35,14 @@
       color: var(--white);
       font-family: var(--font-mono);
       min-height: 100vh;
-      padding: 20px;
+      padding: 18px;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
-    /* Cyberdeck Header */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -53,9 +52,8 @@
       background: var(--panel);
       border: 2px solid var(--border);
       border-left: 6px solid var(--yellow);
-      padding: 16px 20px;
-      margin-bottom: 20px;
-      position: relative;
+      padding: 14px 18px;
+      margin-bottom: 18px;
     }
 
     .brand {
@@ -74,14 +72,14 @@
     }
 
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: 1.5px;
       text-transform: uppercase;
     }
 
     .brand-sub {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       margin-top: 2px;
     }
 
@@ -94,11 +92,11 @@
 
     .btn {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 10px 16px;
+      letter-spacing: 0.7px;
+      padding: 9px 14px;
       border: 2px solid var(--border);
       background: var(--panel-hi);
       color: var(--white);
@@ -106,7 +104,7 @@
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn:hover {
@@ -123,7 +121,7 @@
     .btn-primary:hover {
       background: #ffe033;
       color: #000;
-      box-shadow: 0 0 16px rgba(255, 214, 0, 0.35);
+      box-shadow: 0 0 14px rgba(255, 214, 0, 0.35);
     }
 
     .btn-danger {
@@ -135,17 +133,16 @@
     .btn-danger:hover {
       background: #ff4d4d;
       color: #fff;
-      box-shadow: 0 0 16px rgba(255, 42, 42, 0.4);
+      box-shadow: 0 0 14px rgba(255, 42, 42, 0.4);
     }
 
-    /* Main Grid */
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 20px;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 18px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 940px) {
       .grid {
         grid-template-columns: 1fr;
       }
@@ -154,17 +151,16 @@
     .card {
       background: var(--panel);
       border: 2px solid var(--border);
-      padding: 20px;
-      position: relative;
+      padding: 18px;
     }
 
     .card-title {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       color: var(--yellow);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -172,23 +168,23 @@
       padding-bottom: 8px;
     }
 
-    /* E-Paper Bezel & Canvas Preview */
     .epaper-housing {
       background: #222631;
       border: 3px solid #394154;
       border-radius: 8px;
-      padding: 18px 18px 22px 18px;
+      padding: 14px 14px 18px 14px;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 10px 28px rgba(0,0,0,0.5);
       display: flex;
       flex-direction: column;
       align-items: center;
+      user-select: none;
     }
 
     .epaper-bezel-top {
       width: 100%;
       display: flex;
       justify-content: space-between;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
       margin-bottom: 8px;
     }
@@ -201,33 +197,135 @@
       border: 2px solid #000;
       background: #fff;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Paint & Studio Toolbar */
+    .studio-bar {
+      margin-top: 12px;
+      background: #0e1016;
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+
+    .color-swatch.active {
+      border-color: var(--green);
+      transform: scale(1.12);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
     }
 
     .telemetry-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .stat-box {
       background: #0e1016;
       border: 1px solid var(--border);
-      padding: 10px;
+      padding: 8px;
       text-align: center;
     }
 
     .stat-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
       text-transform: uppercase;
     }
 
     .stat-val {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      margin-top: 4px;
+      margin-top: 3px;
       color: var(--white);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+      background: #090b0e;
+      border: 1px solid var(--border);
+      height: 18px;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--yellow);
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    .progress-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      mix-blend-mode: difference;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 10px;
+      background: #0e1016;
+      border: 2px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(255, 214, 0, 0.1);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
     }
 
     /* Presets */
@@ -235,7 +333,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .preset-btn {
@@ -243,13 +341,13 @@
       background: #10131a;
       border: 1px solid var(--border);
       color: var(--white);
-      padding: 10px 12px;
+      padding: 9px 11px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.12s;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-size: 0.78rem;
     }
 
     .preset-btn:hover {
@@ -264,24 +362,23 @@
       border: 1px solid #000;
     }
 
-    /* Form Controls */
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input[type="text"], textarea, select {
@@ -290,8 +387,8 @@
       border: 1px solid var(--border);
       color: var(--white);
       font-family: var(--font-mono);
-      font-size: 0.9rem;
-      padding: 10px 12px;
+      font-size: 0.86rem;
+      padding: 8px 10px;
       outline: none;
     }
 
@@ -301,19 +398,19 @@
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 68px;
     }
 
     .chip-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .chip {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       background: #1a1f2b;
       border: 1px solid var(--border);
       color: var(--muted);
@@ -326,17 +423,16 @@
       border-color: var(--yellow);
     }
 
-    /* Icon & Theme Selectors */
     .selector-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .opt-pill {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 7px 11px;
+      font-size: 0.72rem;
+      padding: 6px 10px;
       background: #0e1016;
       border: 1px solid var(--border);
       color: var(--muted);
@@ -353,20 +449,20 @@
     .action-footer {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-      padding-top: 14px;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
     .log-box {
-      margin-top: 14px;
+      margin-top: 12px;
       background: #090b0e;
       border: 1px solid var(--border);
-      padding: 10px;
-      font-size: 0.74rem;
+      padding: 8px;
+      font-size: 0.72rem;
       color: var(--muted);
-      max-height: 110px;
+      max-height: 100px;
       overflow-y: auto;
       white-space: pre-wrap;
     }
@@ -375,7 +471,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 10px;
       border: 1px solid var(--border);
       background: #0e1016;
@@ -400,7 +496,7 @@
       <div class="brand">
         <span class="brand-tag">EN05 // V1.11</span>
         <div>
-          <h1>Locker Cyberdeck Controller</h1>
+          <h1>Locker Cyberdeck &amp; 4-Color Studio</h1>
           <div class="brand-sub">Seeed XIAO nRF52840 Plus &bull; 2.13" 4-Color BWRY E-Paper (250&times;122)</div>
         </div>
       </div>
@@ -416,20 +512,55 @@
     </header>
 
     <div class="grid">
-      <!-- Left Column: Live 4-Color E-Paper Simulator & Telemetry -->
+      <!-- Left Column: Interactive 250x122 4-Color Canvas & Transmit Controls -->
       <div>
         <div class="card">
           <div class="card-title">
-            <span>Live 4-Color E-Paper Preview (250&times;122)</span>
-            <span id="rotBadge" style="color: var(--muted); font-size: 0.72rem;">ROT: 3 (STANDARD)</span>
+            <span>Interactive 4-Color E-Paper Canvas (250&times;122)</span>
+            <span id="rotBadge" style="color: var(--muted); font-size: 0.7rem;">ROT: 3 (STANDARD)</span>
           </div>
 
           <div class="epaper-housing">
             <div class="epaper-bezel-top">
-              <span>2.13" QUADRUPLE COLOR (B/W/R/Y)</span>
-              <span>JD79676 DRIVER</span>
+              <span>DRAW / STAMP / PREVIEW DIRECTLY ON CANVAS</span>
+              <span id="coordsLabel">X:-- Y:--</span>
             </div>
             <canvas id="epdPreview" width="250" height="122"></canvas>
+          </div>
+
+          <!-- Quick Paint & Tool Strip under Canvas -->
+          <div class="studio-bar">
+            <div class="studio-row">
+              <div class="swatch-group">
+                <span style="font-size: 0.7rem; color: var(--muted); margin-right: 4px;">INK:</span>
+                <div class="color-swatch active" data-col="#111318" style="background: #111318;" title="Black"></div>
+                <div class="color-swatch" data-col="#f4f5f0" style="background: #f4f5f0;" title="White (Eraser)"></div>
+                <div class="color-swatch" data-col="#d92323" style="background: #d92323;" title="Red"></div>
+                <div class="color-swatch" data-col="#f5c400" style="background: #f5c400;" title="Yellow"></div>
+              </div>
+
+              <div class="selector-row" id="toolSelector">
+                <button type="button" class="opt-pill active" data-tool="pen">Pen</button>
+                <button type="button" class="opt-pill" data-tool="line">Line</button>
+                <button type="button" class="opt-pill" data-tool="rect">Box</button>
+                <button type="button" class="opt-pill" data-tool="text">Stamp Text</button>
+              </div>
+            </div>
+
+            <div class="studio-row">
+              <div class="selector-row" id="sizeSelector">
+                <span style="font-size: 0.7rem; color: var(--muted); align-self: center; margin-right: 4px;">SIZE:</span>
+                <button type="button" class="opt-pill active" data-size="1">1px</button>
+                <button type="button" class="opt-pill" data-size="2">2px</button>
+                <button type="button" class="opt-pill" data-size="4">4px</button>
+                <button type="button" class="opt-pill" data-size="8">8px</button>
+              </div>
+
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="opt-pill" id="btnUndo">Undo</button>
+                <button type="button" class="opt-pill" id="btnResetTemplate">Reset to Template</button>
+              </div>
+            </div>
           </div>
 
           <div class="telemetry-strip">
@@ -447,128 +578,199 @@
             </div>
           </div>
 
+          <div class="progress-wrap" id="progWrap">
+            <div class="progress-bar" id="progBar"></div>
+            <div class="progress-text" id="progText">STREAMING 4-COLOR CANVAS... 0%</div>
+          </div>
+
           <div class="action-footer">
-            <button class="btn btn-danger" style="flex: 1; justify-content: center; font-size: 0.92rem;" id="btnPush">
-              Transmit to Locker E-Paper
+            <button class="btn btn-primary" style="flex: 1; justify-content: center;" id="btnPushTemplate" title="Instant (<50ms) update for template text, status, mode & icons">
+              Quick Push Template
             </button>
-            <button class="btn" id="btnFlip" title="Flip screen 180 degrees for left/right locker mounting">
+            <button class="btn btn-danger" style="flex: 1.2; justify-content: center;" id="btnPushCanvas" title="Stream exact 250x122 4-color pixels (including drawings, uploaded images & custom stamps)">
+              Send Full Custom Canvas
+            </button>
+            <button class="btn" id="btnFlip" title="Flip screen 180 degrees">
               Flip 180&deg;
             </button>
           </div>
 
-          <div class="log-box" id="logBox">// Ready. Click "Bluetooth Connect" (or "USB Serial Connect" while plugged in) to link with LOCKER-EN05.</div>
+          <div class="log-box" id="logBox">// Ready. Connect via Bluetooth or USB. Use "Quick Push Template" for instant status/note updates, or draw/upload art and click "Send Full Custom Canvas"!</div>
         </div>
       </div>
 
-      <!-- Right Column: Status Presets & Note Editor -->
+      <!-- Right Column: Mode Tabs (Cyberdeck Template Editor + Full Graphic/Image Studio) -->
       <div>
         <div class="card">
-          <div class="card-title">
-            <span>1. Quick Status Presets</span>
-            <span style="color: var(--muted); font-size: 0.7rem;">OR PRESS KEY1 ON LOCKER</span>
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('tabTemplate', this)">1. Status &amp; Notes HUD</button>
+            <button class="tab-btn" onclick="switchTab('tabStudio', this)">2. Image, QR &amp; Freeform Studio</button>
           </div>
 
-          <div class="preset-grid">
-            <button class="preset-btn" onclick="applyPreset(0)">
-              <span>IN OFFICE</span>
-              <span class="preset-dot" style="background: #ffd600;"></span>
-            </button>
-            <button class="preset-btn" onclick="applyPreset(1)">
-              <span>IN A MEETING</span>
-              <span class="preset-dot" style="background: #ff2a2a;"></span>
-            </button>
-            <button class="preset-btn" onclick="applyPreset(2)">
-              <span>OUT TO LUNCH</span>
-              <span class="preset-dot" style="background: #ffd600;"></span>
-            </button>
-            <button class="preset-btn" onclick="applyPreset(3)">
-              <span>DEEP FOCUS</span>
-              <span class="preset-dot" style="background: #000000; border-color: #ffd600;"></span>
-            </button>
-            <button class="preset-btn" onclick="applyPreset(4)">
-              <span>DO NOT DISTURB</span>
-              <span class="preset-dot" style="background: #ff2a2a;"></span>
-            </button>
-            <button class="preset-btn" onclick="applyPreset(5)">
-              <span>GONE FOR DAY</span>
-              <span class="preset-dot" style="background: #000000; border-color: #fff;"></span>
-            </button>
-          </div>
+          <!-- TAB 1: Status & Notes HUD -->
+          <div id="tabTemplate" class="tab-pane active">
+            <div class="card-title">
+              <span>Quick Status Presets</span>
+              <span style="color: var(--muted); font-size: 0.68rem;">OR PRESS KEY1 ON LOCKER</span>
+            </div>
 
-          <div class="card-title">
-            <span>2. Custom Status &amp; Note to Whoever</span>
-          </div>
+            <div class="preset-grid">
+              <button class="preset-btn" onclick="applyPreset(0)">
+                <span>IN OFFICE</span>
+                <span class="preset-dot" style="background: #ffd600;"></span>
+              </button>
+              <button class="preset-btn" onclick="applyPreset(1)">
+                <span>IN A MEETING</span>
+                <span class="preset-dot" style="background: #ff2a2a;"></span>
+              </button>
+              <button class="preset-btn" onclick="applyPreset(2)">
+                <span>OUT TO LUNCH</span>
+                <span class="preset-dot" style="background: #ffd600;"></span>
+              </button>
+              <button class="preset-btn" onclick="applyPreset(3)">
+                <span>DEEP FOCUS</span>
+                <span class="preset-dot" style="background: #000000; border-color: #ffd600;"></span>
+              </button>
+              <button class="preset-btn" onclick="applyPreset(4)">
+                <span>DO NOT DISTURB</span>
+                <span class="preset-dot" style="background: #ff2a2a;"></span>
+              </button>
+              <button class="preset-btn" onclick="applyPreset(5)">
+                <span>GONE FOR DAY</span>
+                <span class="preset-dot" style="background: #000000; border-color: #fff;"></span>
+              </button>
+            </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label>
-                <span>Status Headline</span>
-                <span id="cntStatus">9/22</span>
-              </label>
-              <input type="text" id="inpStatus" maxlength="22" value="IN OFFICE" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>
+                  <span>Status Headline</span>
+                  <span id="cntStatus">9/22</span>
+                </label>
+                <input type="text" id="inpStatus" maxlength="22" value="IN OFFICE" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  <span>Location / ETA Sub-Tag</span>
+                  <span id="cntSubtag">14/20</span>
+                </label>
+                <input type="text" id="inpSubtag" maxlength="20" value="@ DESK / AVAIL" />
+              </div>
             </div>
 
             <div class="form-group">
               <label>
-                <span>Location / ETA Sub-Tag</span>
-                <span id="cntSubtag">14/20</span>
+                <span>Locker Callsign / Nameplate</span>
+                <span id="cntOwner">12/18</span>
               </label>
-              <input type="text" id="inpSubtag" maxlength="20" value="@ DESK / AVAIL" />
+              <input type="text" id="inpOwner" maxlength="18" value="LCKR // EN05" />
+            </div>
+
+            <div class="form-group">
+              <label>
+                <span>Visitor Note / Message to Whoever</span>
+                <span id="cntNote">56/140</span>
+              </label>
+              <textarea id="inpNote" maxlength="140">Drop packages or notes here! Ping me on chat if urgent.</textarea>
+              <div class="chip-bar">
+                <button class="chip" type="button" onclick="setNote('Drop packages or mail on the top shelf. Thanks!')">+ Package Drop</button>
+                <button class="chip" type="button" onclick="setNote('In Lab 2 right now — call or Slack me if urgent!')">+ In Lab 2</button>
+                <button class="chip" type="button" onclick="setNote('Grab a snack or Spare Cable from the locker box!')">+ Free Snacks</button>
+                <button class="chip" type="button" onclick="setNote('Check Lab Temp; Return Multimeter; Charge LiPo; Lock Cabinet', 2)">+ 4-Item Checklist</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><span>Display Layout Mode (KEY2 on Locker)</span></label>
+              <div class="selector-row" id="modeSelector">
+                <button type="button" class="opt-pill active" data-val="0">0: Cyberdeck HUD</button>
+                <button type="button" class="opt-pill" data-val="1">1: Big Sticky Note</button>
+                <button type="button" class="opt-pill" data-val="2">2: 4-Slot Pinboard</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><span>4-Color Accent Theme</span></label>
+              <div class="selector-row" id="accentSelector">
+                <button type="button" class="opt-pill active" data-val="0">Cyber Yellow</button>
+                <button type="button" class="opt-pill" data-val="1">Hazard Red</button>
+                <button type="button" class="opt-pill" data-val="2">Stealth Black</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label><span>16&times;16 Pixel-Art Badge Icon</span></label>
+              <div class="selector-row" id="iconSelector">
+                <button type="button" class="opt-pill active" data-val="0">Target</button>
+                <button type="button" class="opt-pill" data-val="1">Alert</button>
+                <button type="button" class="opt-pill" data-val="2">Coffee</button>
+                <button type="button" class="opt-pill" data-val="3">Terminal</button>
+                <button type="button" class="opt-pill" data-val="4">Shield</button>
+                <button type="button" class="opt-pill" data-val="5">Mail</button>
+                <button type="button" class="opt-pill" data-val="6">Bolt</button>
+                <button type="button" class="opt-pill" data-val="7">Moon</button>
+              </div>
             </div>
           </div>
 
-          <div class="form-group">
-            <label>
-              <span>Locker Callsign / Nameplate</span>
-              <span id="cntOwner">12/18</span>
-            </label>
-            <input type="text" id="inpOwner" maxlength="18" value="LCKR // EN05" />
-          </div>
-
-          <div class="form-group">
-            <label>
-              <span>Visitor Note / Message Board (Use ~ or Enter for line breaks; ";" in Pinboard mode)</span>
-              <span id="cntNote">56/140</span>
-            </label>
-            <textarea id="inpNote" maxlength="140">Drop packages or notes here! Ping me on chat if urgent.</textarea>
-            <div class="chip-bar">
-              <button class="chip" type="button" onclick="setNote('Drop packages or mail on the top shelf. Thanks!')">+ Package Drop</button>
-              <button class="chip" type="button" onclick="setNote('In Lab 2 right now — call or Slack me if urgent!')">+ In Lab 2</button>
-              <button class="chip" type="button" onclick="setNote('Grab a snack or Spare Cable from the locker box!')">+ Free Snacks</button>
-              <button class="chip" type="button" onclick="setNote('Check Lab Temp; Return Multimeter; Charge LiPo; Lock Cabinet', 2)">+ 4-Item Checklist</button>
+          <!-- TAB 2: Full Image / Dither / Stamp / Blank Canvas Studio -->
+          <div id="tabStudio" class="tab-pane">
+            <div class="card-title">
+              <span>Upload Photo / Logo (Auto 4-Color E-Paper Dither)</span>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label><span>Display Layout Mode (KEY2 on Locker)</span></label>
-            <div class="selector-row" id="modeSelector">
-              <button type="button" class="opt-pill active" data-val="0">0: Cyberdeck HUD</button>
-              <button type="button" class="opt-pill" data-val="1">1: Big Sticky Note</button>
-              <button type="button" class="opt-pill" data-val="2">2: 4-Slot Pinboard</button>
+            <div class="form-group">
+              <label><span>Choose Image File (PNG / JPG / GIF / SVG)</span></label>
+              <input type="file" id="inpImageFile" accept="image/*" style="width: 100%; padding: 8px; background: #0d0f14; border: 1px solid var(--border); color: var(--white);" />
+              <div class="chip-bar" style="margin-top: 8px;">
+                <button class="chip" type="button" id="btnFitCover">Fit: Fill 250&times;122</button>
+                <button class="chip" type="button" id="btnFitContain">Fit: Center Inside</button>
+                <button class="chip" type="button" id="btnFitRight">Stamp on Right Side (70&times;70)</button>
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label><span>4-Color Accent Theme</span></label>
-            <div class="selector-row" id="accentSelector">
-              <button type="button" class="opt-pill active" data-val="0">Cyber Yellow</button>
-              <button type="button" class="opt-pill" data-val="1">Hazard Red</button>
-              <button type="button" class="opt-pill" data-val="2">Stealth Black</button>
+            <div class="card-title" style="margin-top: 16px;">
+              <span>Text Stamp Tool Config (Click Canvas when "Stamp Text" is active)</span>
             </div>
-          </div>
 
-          <div class="form-group" style="margin-bottom: 0;">
-            <label><span>16&times;16 Pixel-Art Badge Icon</span></label>
-            <div class="selector-row" id="iconSelector">
-              <button type="button" class="opt-pill active" data-val="0">Target</button>
-              <button type="button" class="opt-pill" data-val="1">Alert</button>
-              <button type="button" class="opt-pill" data-val="2">Coffee</button>
-              <button type="button" class="opt-pill" data-val="3">Terminal</button>
-              <button type="button" class="opt-pill" data-val="4">Shield</button>
-              <button type="button" class="opt-pill" data-val="5">Mail</button>
-              <button type="button" class="opt-pill" data-val="6">Bolt</button>
-              <button type="button" class="opt-pill" data-val="7">Moon</button>
+            <div class="form-row">
+              <div class="form-group">
+                <label><span>Text to Stamp on Click</span></label>
+                <input type="text" id="inpStampText" value="LOCKER #05" />
+              </div>
+              <div class="form-group">
+                <label><span>Font Size (px)</span></label>
+                <input type="text" id="inpStampSize" value="18" />
+              </div>
             </div>
+
+            <div class="card-title" style="margin-top: 16px;">
+              <span>Canvas Background Generators</span>
+            </div>
+
+            <div class="preset-grid">
+              <button class="preset-btn" type="button" onclick="fillBlankCanvas('#f4f5f0')">
+                <span>Blank White Sheet</span>
+                <span class="preset-dot" style="background: #f4f5f0;"></span>
+              </button>
+              <button class="preset-btn" type="button" onclick="fillBlankCanvas('#111318')">
+                <span>Stealth Black Sheet</span>
+                <span class="preset-dot" style="background: #111318; border-color: #fff;"></span>
+              </button>
+              <button class="preset-btn" type="button" onclick="drawCyberFramePreset()">
+                <span>Hazard Frame Poster</span>
+                <span class="preset-dot" style="background: #ff2a2a;"></span>
+              </button>
+              <button class="preset-btn" type="button" onclick="drawNamebadgePreset()">
+                <span>VIP Cyber Namebadge</span>
+                <span class="preset-dot" style="background: #ffd600;"></span>
+              </button>
+            </div>
+
+            <p style="font-size: 0.74rem; color: var(--muted); line-height: 1.5;">
+              Tip: Any freehand drawing, stamped text, or dithered image on the left canvas is sent pixel-for-pixel when you click <strong style="color: var(--red);">Send Full Custom Canvas</strong>!
+            </p>
           </div>
         </div>
       </div>
@@ -576,7 +778,6 @@
   </div>
 
   <script>
-    // --- Exact 16x16 Pixel Art Icons matching LockerBadge.ino ---
     const ICONS_16 = [
       [0x0180,0x0180,0x0FF0,0x1C38,0x300C,0x23C4,0x6666,0xFDBF,0xFDBF,0x6666,0x23C4,0x300C,0x1C38,0x0FF0,0x0180,0x0180],
       [0x0180,0x03C0,0x03C0,0x0660,0x0660,0x0DB0,0x0DB0,0x1998,0x1998,0x318C,0x300C,0x6186,0x6186,0xC003,0xFFFF,0x7FFE],
@@ -597,13 +798,19 @@
       { status: "GONE FOR DAY",   subtag: "SEE YOU TMRW",   accent: 2, icon: 7 }
     ];
 
-    // Native 4-color E-Paper palette
     const COL = {
       BLACK:  "#111318",
       WHITE:  "#f4f5f0",
       RED:    "#d92323",
       YELLOW: "#f5c400"
     };
+
+    const PALETTE_RGB = [
+      { code: 0, r: 244, g: 245, b: 240, hex: COL.WHITE },  // 0 = White
+      { code: 1, r: 17,  g: 19,  b: 24,  hex: COL.BLACK },  // 1 = Black
+      { code: 2, r: 245, g: 196, b: 0,   hex: COL.YELLOW }, // 2 = Yellow
+      { code: 3, r: 217, g: 35,  b: 35,  hex: COL.RED }     // 3 = Red
+    ];
 
     let state = {
       status: "IN OFFICE",
@@ -617,6 +824,283 @@
       batPct: 98,
       batMv:  4140,
       upd:    1
+    };
+
+    // --- Studio Drawing State ---
+    const canvas = document.getElementById("epdPreview");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let undoStack = [];
+    let activeColor = COL.BLACK;
+    let activeTool = "pen";
+    let activeSize = 1;
+    let isDrawing = false;
+    let startX = 0, startY = 0;
+    let dragSnapshot = null;
+    let uploadedImage = null;
+
+    function saveUndoSnapshot() {
+      if (undoStack.length >= 15) undoStack.shift();
+      undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      if (undoStack.length > 0) {
+        ctx.putImageData(undoStack.pop(), 0, 0);
+      }
+    });
+
+    document.getElementById("btnResetTemplate").addEventListener("click", () => {
+      saveUndoSnapshot();
+      renderPreview();
+    });
+
+    window.switchTab = function(tabId, btn) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    };
+
+    // Swatches, Tools, Sizes
+    document.querySelectorAll(".color-swatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".color-swatch").forEach(s => s.classList.remove("active"));
+        sw.classList.add("active");
+        activeColor = sw.dataset.col;
+      });
+    });
+
+    document.querySelectorAll("#toolSelector .opt-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#toolSelector .opt-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTool = btn.dataset.tool;
+      });
+    });
+
+    document.querySelectorAll("#sizeSelector .opt-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sizeSelector .opt-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSize = parseInt(btn.dataset.size, 10) || 1;
+      });
+    });
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = Math.max(0, Math.min(249, Math.floor(((clientX - rect.left) / rect.width) * 250)));
+      const y = Math.max(0, Math.min(121, Math.floor(((clientY - rect.top) / rect.height) * 122)));
+      return { x, y };
+    }
+
+    function plotLine(x0, y0, x1, y1, color, sz) {
+      ctx.fillStyle = color;
+      const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+      const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      while (true) {
+        ctx.fillRect(x0 - Math.floor(sz / 2), y0 - Math.floor(sz / 2), sz, sz);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const { x, y } = getCanvasCoords(e);
+      saveUndoSnapshot();
+      if (activeTool === "text") {
+        const txt = document.getElementById("inpStampText").value || "LOCKER";
+        const px = parseInt(document.getElementById("inpStampSize").value, 10) || 16;
+        ctx.fillStyle = activeColor;
+        ctx.font = `bold ${px}px monospace`;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "left";
+        ctx.fillText(txt, x, y);
+        quantizeCanvasTo4Colors();
+        return;
+      }
+      isDrawing = true;
+      startX = x;
+      startY = y;
+      dragSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      if (activeTool === "pen") {
+        ctx.fillStyle = activeColor;
+        ctx.fillRect(x - Math.floor(activeSize / 2), y - Math.floor(activeSize / 2), activeSize, activeSize);
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      const { x, y } = getCanvasCoords(e);
+      document.getElementById("coordsLabel").textContent = `X:${x} Y:${y}`;
+      if (!isDrawing) return;
+
+      if (activeTool === "pen") {
+        plotLine(startX, startY, x, y, activeColor, activeSize);
+        startX = x;
+        startY = y;
+      } else if (activeTool === "line") {
+        ctx.putImageData(dragSnapshot, 0, 0);
+        plotLine(startX, startY, x, y, activeColor, activeSize);
+      } else if (activeTool === "rect") {
+        ctx.putImageData(dragSnapshot, 0, 0);
+        ctx.fillStyle = activeColor;
+        const rx = Math.min(startX, x), ry = Math.min(startY, y);
+        const rw = Math.abs(x - startX) + 1, rh = Math.abs(y - startY) + 1;
+        ctx.fillRect(rx, ry, rw, activeSize);
+        ctx.fillRect(rx, ry + rh - activeSize, rw, activeSize);
+        ctx.fillRect(rx, ry, activeSize, rh);
+        ctx.fillRect(rx + rw - activeSize, ry, activeSize, rh);
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        quantizeCanvasTo4Colors();
+      }
+    });
+
+    // Nearest 4-color lookup
+    function nearestPaletteColor(r, g, b) {
+      let best = PALETTE_RGB[0];
+      let bestDist = Infinity;
+      for (const p of PALETTE_RGB) {
+        const dr = r - p.r, dg = g - p.g, db = b - p.b;
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bestDist) {
+          bestDist = d;
+          best = p;
+        }
+      }
+      return best;
+    }
+
+    function quantizeCanvasTo4Colors() {
+      const img = ctx.getImageData(0, 0, 250, 122);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const p = nearestPaletteColor(d[i], d[i + 1], d[i + 2]);
+        d[i] = p.r; d[i + 1] = p.g; d[i + 2] = p.b; d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // Floyd-Steinberg 4-Color Dithering for Uploaded Images
+    function ditherImageOntoCanvas(imgEl, dx, dy, dw, dh) {
+      saveUndoSnapshot();
+      const off = document.createElement("canvas");
+      off.width = dw;
+      off.height = dh;
+      const octx = off.getContext("2d");
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(0, 0, dw, dh);
+      octx.drawImage(imgEl, 0, 0, dw, dh);
+
+      const imgData = octx.getImageData(0, 0, dw, dh);
+      const data = imgData.data;
+      const errBuf = new Float32Array(dw * dh * 3);
+      for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
+        errBuf[j] = data[i];
+        errBuf[j + 1] = data[i + 1];
+        errBuf[j + 2] = data[i + 2];
+      }
+
+      function addErr(x, y, er, eg, eb, w) {
+        if (x < 0 || x >= dw || y < 0 || y >= dh) return;
+        const idx = (y * dw + x) * 3;
+        errBuf[idx]     = Math.max(0, Math.min(255, errBuf[idx] + er * w));
+        errBuf[idx + 1] = Math.max(0, Math.min(255, errBuf[idx + 1] + eg * w));
+        errBuf[idx + 2] = Math.max(0, Math.min(255, errBuf[idx + 2] + eb * w));
+      }
+
+      for (let y = 0; y < dh; y++) {
+        for (let x = 0; x < dw; x++) {
+          const idx = (y * dw + x) * 3;
+          const p = nearestPaletteColor(errBuf[idx], errBuf[idx + 1], errBuf[idx + 2]);
+          const er = errBuf[idx] - p.r;
+          const eg = errBuf[idx + 1] - p.g;
+          const eb = errBuf[idx + 2] - p.b;
+
+          const pIdx = (y * dw + x) * 4;
+          data[pIdx] = p.r; data[pIdx + 1] = p.g; data[pIdx + 2] = p.b; data[pIdx + 3] = 255;
+
+          addErr(x + 1, y,     er, eg, eb, 7 / 16);
+          addErr(x - 1, y + 1, er, eg, eb, 3 / 16);
+          addErr(x,     y + 1, er, eg, eb, 5 / 16);
+          addErr(x + 1, y + 1, er, eg, eb, 1 / 16);
+        }
+      }
+
+      octx.putImageData(imgData, 0, 0);
+      ctx.drawImage(off, dx, dy);
+    }
+
+    document.getElementById("inpImageFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImage = img;
+          ditherImageOntoCanvas(img, 0, 0, 250, 122);
+          log("Image loaded and dithered to 4-color e-paper palette! Click 'Send Full Custom Canvas' to push to locker.");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnFitCover").addEventListener("click", () => {
+      if (uploadedImage) ditherImageOntoCanvas(uploadedImage, 0, 0, 250, 122);
+    });
+
+    document.getElementById("btnFitContain").addEventListener("click", () => {
+      if (!uploadedImage) return;
+      fillRect(0, 0, 250, 122, COL.WHITE);
+      const scale = Math.min(250 / uploadedImage.width, 122 / uploadedImage.height);
+      const w = Math.round(uploadedImage.width * scale);
+      const h = Math.round(uploadedImage.height * scale);
+      ditherImageOntoCanvas(uploadedImage, Math.floor((250 - w) / 2), Math.floor((122 - h) / 2), w, h);
+    });
+
+    document.getElementById("btnFitRight").addEventListener("click", () => {
+      if (!uploadedImage) return;
+      renderPreview();
+      ditherImageOntoCanvas(uploadedImage, 174, 38, 68, 68);
+    });
+
+    window.fillBlankCanvas = function(col) {
+      saveUndoSnapshot();
+      fillRect(0, 0, 250, 122, col);
+    };
+
+    window.drawCyberFramePreset = function() {
+      saveUndoSnapshot();
+      fillRect(0, 0, 250, 122, COL.WHITE);
+      drawHazard(0, 0, 250, 14, COL.RED, COL.BLACK, 6);
+      drawHazard(0, 108, 250, 14, COL.RED, COL.BLACK, 6);
+      strokeRect(2, 16, 246, 90, COL.BLACK);
+      strokeRect(4, 18, 242, 86, COL.BLACK);
+      drawText(state.status || "NOTICE", 125, 26, 2, COL.RED, "center");
+      drawWrapped(state.note, 14, 52, 222, 48, 1, COL.BLACK);
+      quantizeCanvasTo4Colors();
+    };
+
+    window.drawNamebadgePreset = function() {
+      saveUndoSnapshot();
+      fillRect(0, 0, 250, 122, COL.BLACK);
+      fillRect(4, 4, 242, 34, COL.YELLOW);
+      drawText(state.owner || "SATEVEN", 125, 12, 2, COL.BLACK, "center");
+      fillRect(4, 42, 242, 22, COL.RED);
+      drawText(state.status || "IN OFFICE", 125, 49, 1, COL.WHITE, "center");
+      fillRect(4, 68, 242, 50, COL.WHITE);
+      drawWrapped(state.note, 10, 74, 230, 40, 1, COL.BLACK);
+      quantizeCanvasTo4Colors();
     };
 
     // --- BLE & Web Serial State ---
@@ -651,10 +1135,7 @@
       }
     }
 
-    // --- Canvas 250x122 4-Color Renderer ---
-    const canvas = document.getElementById("epdPreview");
-    const ctx = canvas.getContext("2d");
-
+    // --- Canvas Template Renderer ---
     function fillRect(x, y, w, h, c) {
       ctx.fillStyle = c;
       ctx.fillRect(x, y, w, h);
@@ -745,8 +1226,7 @@
       const W = 250, H = 122;
       fillRect(0, 0, W, H, COL.WHITE);
 
-      if (state.mode === 0) {
-        // Mode 0: Cyberdeck Tactical HUD
+      if (state.mode === 0 || state.mode === 3) {
         fillRect(0, 0, W, 17, COL.BLACK);
         fillRect(2, 2, 78, 13, COL.YELLOW);
         drawText(state.owner, 5, 4, 1, COL.BLACK);
@@ -773,7 +1253,6 @@
         const stSize = state.status.length <= 15 ? 2 : 1;
         drawText(state.status, 45, stSize === 2 ? 26 : 30, stSize, bannerFg);
 
-        // Folder tab
         fillRect(3, 51, 114, 11, COL.BLACK);
         fillRect(5, 53, 4, 7, COL.RED);
         drawText("NOTE TO VISITORS", 13, 53, 1, COL.YELLOW);
@@ -793,7 +1272,6 @@
         drawText(`[K1]STAT [K2]MODE #${state.upd}`, W - 4, 112, 1, COL.WHITE, "right");
 
       } else if (state.mode === 1) {
-        // Mode 1: Big Sticky Note
         fillRect(0, 0, W, 20, COL.BLACK);
         const pillCol = state.accent === 1 ? COL.RED : COL.YELLOW;
         const pillTxt = state.accent === 1 ? COL.WHITE : COL.BLACK;
@@ -819,7 +1297,6 @@
         }
 
       } else {
-        // Mode 2: 4-Slot Pinboard Checklist
         fillRect(0, 0, W, 18, COL.BLACK);
         fillRect(2, 2, 18, 14, COL.RED);
         drawText("!", 9, 5, 1, COL.WHITE);
@@ -841,9 +1318,10 @@
         drawText(state.owner, 4, 112, 1, COL.YELLOW);
         drawText(state.subtag, W - 4, 112, 1, COL.WHITE, "right");
       }
+
+      quantizeCanvasTo4Colors();
     }
 
-    // --- UI Sync ---
     function syncFromInputs() {
       state.status = document.getElementById("inpStatus").value;
       state.subtag = document.getElementById("inpSubtag").value;
@@ -864,7 +1342,7 @@
       document.getElementById("inpOwner").value  = state.owner;
       document.getElementById("inpNote").value   = state.note;
 
-      setActivePill("modeSelector", state.mode);
+      setActivePill("modeSelector", state.mode > 2 ? 0 : state.mode);
       setActivePill("accentSelector", state.accent);
       setActivePill("iconSelector", state.icon);
 
@@ -905,6 +1383,7 @@
       state.subtag = p.subtag;
       state.accent = p.accent;
       state.icon   = p.icon;
+      if (state.mode === 3) state.mode = 0;
       syncInputsFromState();
     };
 
@@ -917,7 +1396,6 @@
       syncFromInputs();
     };
 
-    // --- Parse incoming STATE|... line from board ---
     function handleIncomingLine(line) {
       line = line.trim();
       if (!line) return;
@@ -951,8 +1429,7 @@
       }
     }
 
-    // --- Send Command (Chunked for BLE MTU safety) ---
-    async function sendCommand(cmdStr) {
+    async function sendCommand(cmdStr, silent = false) {
       const full = cmdStr.endsWith("\n") ? cmdStr : (cmdStr + "\n");
       const bytes = new TextEncoder().encode(full);
 
@@ -965,21 +1442,84 @@
           } else {
             await bleRxChar.writeValue(slice);
           }
-          await new Promise(r => setTimeout(r, 18));
+          await new Promise(r => setTimeout(r, 12));
         }
-        log(`TX (BLE) > ${cmdStr}`);
+        if (!silent) log(`TX (BLE) > ${cmdStr}`);
         return true;
       }
 
       if (serialWriter) {
         await serialWriter.write(bytes);
-        log(`TX (USB) > ${cmdStr}`);
+        if (!silent) log(`TX (USB) > ${cmdStr}`);
         return true;
       }
 
       log("Not connected! Click 'Bluetooth Connect' or 'USB Serial Connect' first.");
       return false;
     }
+
+    // --- Stream Full 250x122 4-Color Custom Canvas ---
+    function uint8ToBase64(u8) {
+      let bin = "";
+      for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+      return btoa(bin);
+    }
+
+    document.getElementById("btnPushCanvas").addEventListener("click", async () => {
+      if (!bleRxChar && !serialWriter) {
+        log("Not connected! Click 'Bluetooth Connect' or 'USB Serial Connect' first.");
+        return;
+      }
+
+      quantizeCanvasTo4Colors();
+      const imgData = ctx.getImageData(0, 0, 250, 122).data;
+      const progWrap = document.getElementById("progWrap");
+      const progBar  = document.getElementById("progBar");
+      const progText = document.getElementById("progText");
+
+      progWrap.style.display = "block";
+      progBar.style.width = "0%";
+      progText.textContent = "STARTING 4-COLOR CANVAS STREAM...";
+
+      await sendCommand("IMG_START", true);
+
+      for (let y = 0; y < 122; y++) {
+        const rowBytes = new Uint8Array(63);
+        for (let x = 0; x < 250; x++) {
+          const pIdx = (y * 250 + x) * 4;
+          const p = nearestPaletteColor(imgData[pIdx], imgData[pIdx + 1], imgData[pIdx + 2]);
+          const byteIdx = x >> 2;
+          const shift   = (3 - (x & 3)) * 2;
+          rowBytes[byteIdx] |= (p.code & 0x03) << shift;
+        }
+        const b64 = uint8ToBase64(rowBytes);
+        const ok = await sendCommand(`IR|${y}|${b64}`, true);
+        if (!ok) break;
+
+        const pct = Math.round(((y + 1) / 122) * 100);
+        progBar.style.width = `${pct}%`;
+        progText.textContent = `STREAMING 4-COLOR CANVAS... ${pct}% (${y + 1}/122)`;
+      }
+
+      await sendCommand("IMG_END", false);
+      progText.textContent = "CANVAS SENT! REFRESHING E-PAPER (~12s)...";
+      setTimeout(() => { progWrap.style.display = "none"; }, 4000);
+    });
+
+    // --- Quick Template Push ---
+    document.getElementById("btnPushTemplate").addEventListener("click", async () => {
+      const cleanStatus = document.getElementById("inpStatus").value.replace(/\|/g, "/") || "IN OFFICE";
+      const cleanSubtag = document.getElementById("inpSubtag").value.replace(/\|/g, "/");
+      const cleanOwner  = document.getElementById("inpOwner").value.replace(/\|/g, "/") || "LCKR // EN05";
+      const cleanNote   = document.getElementById("inpNote").value.replace(/\|/g, "/").replace(/\r?\n/g, "~");
+      const tplMode     = state.mode > 2 ? 0 : state.mode;
+
+      const packet = `SET|${cleanStatus}|${cleanSubtag}|${cleanOwner}|${state.accent}|${state.icon}|${tplMode}|${cleanNote}`;
+      const ok = await sendCommand(packet);
+      if (ok) {
+        log("Template state sent! Refreshing 4-color E-Paper display...");
+      }
+    });
 
     // --- Web Bluetooth Connect ---
     document.getElementById("btnBle").addEventListener("click", async () => {
@@ -1012,14 +1552,14 @@
         });
 
         setConnectedUI("BLE CONNECTED");
-        log("Connected to LOCKER-EN05 over BLE! Requesting current locker state...");
+        log("Connected to LOCKER-EN05 over BLE! Syncing state...");
         await sendCommand("GET");
       } catch (err) {
         log(`BLE Error: ${err.message}`);
       }
     });
 
-    // --- Web Serial Connect (Bonus for USB testing) ---
+    // --- Web Serial Connect ---
     document.getElementById("btnUsb").addEventListener("click", async () => {
       try {
         if (!navigator.serial) {
@@ -1031,7 +1571,7 @@
         serialWriter = serialPort.writable.getWriter();
 
         setConnectedUI("USB CONNECTED");
-        log("Connected over USB Serial! Requesting current locker state...");
+        log("Connected over USB Serial! Syncing state...");
 
         (async () => {
           const reader = serialPort.readable.getReader();
@@ -1053,26 +1593,10 @@
       }
     });
 
-    // --- Transmit Button ---
-    document.getElementById("btnPush").addEventListener("click", async () => {
-      syncFromInputs();
-      const cleanStatus = state.status.replace(/\|/g, "/") || "IN OFFICE";
-      const cleanSubtag = state.subtag.replace(/\|/g, "/");
-      const cleanOwner  = state.owner.replace(/\|/g, "/") || "LCKR // EN05";
-      const cleanNote   = state.note.replace(/\|/g, "/").replace(/\r?\n/g, "~");
-
-      const packet = `SET|${cleanStatus}|${cleanSubtag}|${cleanOwner}|${state.accent}|${state.icon}|${state.mode}|${cleanNote}`;
-      const ok = await sendCommand(packet);
-      if (ok) {
-        log("Refreshing 4-color E-Paper display (~12s for full 4-color pigment settling)...");
-      }
-    });
-
     document.getElementById("btnFlip").addEventListener("click", async () => {
       await sendCommand("FLIP");
     });
 
-    // Initial render
     syncInputsFromState();
   </script>
 </body>

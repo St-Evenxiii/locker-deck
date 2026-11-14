@@ -1,5 +1,5 @@
 /**
- * LOCKER // DECK — Cyberdeck 4-Color E-Paper Locker Status & Visitor Note System
+ * LOCKER // DECK — Cyberdeck 4-Color E-Paper Locker Status, Note & Full Canvas Studio
  * Hardware: Seeed Studio XIAO ePaper Display Board EN05 (V1.11, XIAO nRF52840 Plus)
  * Display : 2.13" Quadruple Color (Black / White / Red / Yellow) 122x250 (JD79676 / GDEY0213F51)
  *
@@ -38,8 +38,18 @@ BLEUart bleuart;
 BLEDfu  bledfu;
 
 // --- Persistent State Structure ---
-static const uint32_t STATE_MAGIC = 0x4C4B5235; // "LKR5"
-static const char*    STATE_FILE  = "/locker5.dat";
+static const uint32_t STATE_MAGIC  = 0x4C4B5236; // "LKR6"
+static const char*    STATE_FILE   = "/locker6.dat";
+static const char*    CANVAS_FILE  = "/canvas6.bin";
+
+// Custom 250x122 2bpp canvas buffer (63 bytes/row * 122 rows = 7686 bytes)
+// 2-bit color codes: 0 = White, 1 = Black, 2 = Yellow, 3 = Red
+static const uint16_t CANVAS_W        = 250;
+static const uint16_t CANVAS_H        = 122;
+static const uint16_t CANVAS_ROW_BYTES = 63; // ceil(250 / 4.0)
+static const uint16_t CANVAS_BYTES    = CANVAS_ROW_BYTES * CANVAS_H; // 7686 bytes
+static uint8_t        g_customCanvas[CANVAS_BYTES];
+static bool           g_hasCustomCanvas = false;
 
 struct LockerState {
     uint32_t magic;
@@ -49,7 +59,7 @@ struct LockerState {
     char     note[160];
     uint8_t  accent;      // 0 = Cyber Yellow, 1 = Hazard Red, 2 = Stealth Black
     uint8_t  icon;        // 0..7 pixel-art icon index
-    uint8_t  mode;        // 0 = Tactical HUD, 1 = Big Bulletin Note, 2 = Checklist Pinboard
+    uint8_t  mode;        // 0 = Tactical HUD, 1 = Big Bulletin Note, 2 = Checklist Pinboard, 3 = Custom Canvas
     uint8_t  rotation;    // 3 (default landscape) or 1 (flipped 180 deg)
     uint16_t updateCount;
     uint8_t  presetIndex;
@@ -61,7 +71,7 @@ static File g_file(InternalFS);
 // --- Runtime Flags ---
 static volatile bool g_needsRefresh    = false;
 static volatile bool g_sendStateToBle  = false;
-static char          g_cmdBuf[320];
+static char          g_cmdBuf[384];
 static size_t        g_cmdLen          = 0;
 static uint32_t      g_lastCmdCharMs   = 0;
 
@@ -155,11 +165,10 @@ static uint16_t readBatteryMv() {
     for (int i = 0; i < 8; i++) {
         sum += analogRead(PIN_VBAT_ADC);
     }
-    digitalWrite(PIN_VBAT_EN, LOW); // Save power immediately
+    digitalWrite(PIN_VBAT_EN, LOW);
     float avg = sum / 8.0f;
     float volts = (avg / 4096.0f) * 7.16f;
     if (volts < 2.5f) {
-        // Fallback check on internal nRF52840 VBAT pin if running off USB only
         return 4200;
     }
     return (uint16_t)(volts * 1000.0f);
@@ -181,10 +190,10 @@ static void setDefaultState() {
     strncpy(g_state.subtag, "@ DESK // AVAIL", sizeof(g_state.subtag) - 1);
     strncpy(g_state.owner,  "LCKR // EN05", sizeof(g_state.owner) - 1);
     strncpy(g_state.note,   "Drop packages or notes here! Ping me on chat if urgent.", sizeof(g_state.note) - 1);
-    g_state.accent      = 0; // Cyber Yellow
-    g_state.icon        = 0; // Target
-    g_state.mode        = 0; // Tactical HUD
-    g_state.rotation    = 3; // Landscape 250x122
+    g_state.accent      = 0;
+    g_state.icon        = 0;
+    g_state.mode        = 0;
+    g_state.rotation    = 3;
     g_state.updateCount = 1;
     g_state.presetIndex = 0;
 }
@@ -198,6 +207,15 @@ static void saveState() {
     }
 }
 
+static void saveCustomCanvas() {
+    InternalFS.remove(CANVAS_FILE);
+    if (g_file.open(CANVAS_FILE, FILE_O_WRITE)) {
+        g_file.write(g_customCanvas, CANVAS_BYTES);
+        g_file.close();
+        g_hasCustomCanvas = true;
+    }
+}
+
 static void loadState() {
     if (g_file.open(STATE_FILE, FILE_O_READ)) {
         LockerState tmp;
@@ -208,11 +226,22 @@ static void loadState() {
             if (g_state.rotation != 1 && g_state.rotation != 3) {
                 g_state.rotation = 3;
             }
-            return;
+        } else {
+            setDefaultState();
+            saveState();
+        }
+    } else {
+        setDefaultState();
+        saveState();
+    }
+
+    if (g_file.open(CANVAS_FILE, FILE_O_READ)) {
+        int n = g_file.read(g_customCanvas, CANVAS_BYTES);
+        g_file.close();
+        if (n == (int)CANVAS_BYTES) {
+            g_hasCustomCanvas = true;
         }
     }
-    setDefaultState();
-    saveState();
 }
 
 // ============================================================================
@@ -223,11 +252,6 @@ static void drawHazardRect(int16_t x, int16_t y, int16_t w, int16_t h,
     display.fillRect(x, y, w, h, c2);
     for (int16_t i = -h; i < w; i += stripeW * 2) {
         for (int16_t s = 0; s < stripeW; s++) {
-            int16_t x0 = x + i + s;
-            int16_t y0 = y;
-            int16_t x1 = x + i + h + s;
-            int16_t y1 = y + h - 1;
-            // Clip line to [x, x+w-1]
             for (int16_t row = 0; row < h; row++) {
                 int16_t px = x + i + s + row;
                 if (px >= x && px < x + w) {
@@ -252,7 +276,6 @@ static void drawIcon16(int16_t x, int16_t y, uint8_t iconIdx, uint16_t fg, uint1
 }
 
 static void drawBatteryWidget(int16_t x, int16_t y, uint8_t pct) {
-    // Draws battery icon + percentage inside the top black bar
     uint16_t fillCol = (pct <= 20) ? TFT_RED : TFT_YELLOW;
     display.drawRect(x, y, 18, 9, TFT_WHITE);
     display.fillRect(x + 18, y + 2, 2, 5, TFT_WHITE);
@@ -268,7 +291,6 @@ static void drawBatteryWidget(int16_t x, int16_t y, uint8_t pct) {
     display.drawRightString(buf, x - 3, y + 1, 1);
 }
 
-// Word-wrapped multi-line text renderer (`~` or `\n` forces a newline)
 static void drawWrappedText(const char* text, int16_t x, int16_t y,
                             int16_t maxW, int16_t maxH,
                             uint8_t textSize, uint16_t fg, uint16_t bg) {
@@ -326,28 +348,22 @@ static void drawWrappedText(const char* text, int16_t x, int16_t y,
 // Mode 0: Cyberdeck Tactical HUD
 static void renderModeTacticalHud(uint8_t batPct) {
     const int16_t W = 250;
-    const int16_t H = 122;
-
     display.fillScreen(TFT_WHITE);
 
     // 1. Top Telemetry Header Bar (0..16)
     display.fillRect(0, 0, W, 17, TFT_BLACK);
-    // Yellow callsign tag on left
     display.fillRect(2, 2, 78, 13, TFT_YELLOW);
     display.setTextColor(TFT_BLACK, TFT_YELLOW);
     display.setTextSize(1);
     display.drawString(g_state.owner, 5, 4, 1);
 
-    // Subtag / Location in header center
     if (g_state.subtag[0]) {
         display.setTextColor(TFT_WHITE, TFT_BLACK);
         display.drawString(g_state.subtag, 86, 4, 1);
     }
-
-    // Battery on right
     drawBatteryWidget(W - 23, 4, batPct);
 
-    // 2. Main Status Banner (y = 19..49, height = 30)
+    // 2. Main Status Banner (y = 20..47)
     uint16_t bannerBg = TFT_YELLOW;
     uint16_t bannerFg = TFT_BLACK;
     uint16_t badgeCol = TFT_RED;
@@ -361,20 +377,15 @@ static void renderModeTacticalHud(uint8_t batPct) {
         badgeCol = TFT_RED;
     }
 
-    // Left Hazard + Icon Pod (x = 3..35, y = 20..47)
     drawHazardRect(3, 20, 32, 28, TFT_RED, TFT_BLACK, 4);
     display.fillRect(7, 22, 24, 24, TFT_BLACK);
     drawIcon16(11, 26, g_state.icon, TFT_YELLOW, TFT_BLACK);
 
-    // Main Status Box (x = 37..246, y = 20..47)
     display.fillRect(37, 20, 209, 28, bannerBg);
     display.drawRect(37, 20, 209, 28, TFT_BLACK);
     display.drawRect(38, 21, 207, 26, TFT_BLACK);
-
-    // Corner cyber notches on status box
     display.fillTriangle(238, 20, 246, 20, 246, 28, badgeCol);
 
-    // Status Text (auto-fit size 2 if <= 15 chars, else size 1)
     size_t statLen = strlen(g_state.status);
     display.setTextColor(bannerFg, bannerBg);
     if (statLen <= 15) {
@@ -386,7 +397,6 @@ static void renderModeTacticalHud(uint8_t batPct) {
     }
 
     // 3. Visitor Note Section (y = 51..107)
-    // Folder Tab Header
     display.fillRect(3, 51, 114, 11, TFT_BLACK);
     display.fillTriangle(117, 51, 117, 61, 127, 61, TFT_BLACK);
     display.fillRect(5, 53, 4, 7, TFT_RED);
@@ -394,17 +404,14 @@ static void renderModeTacticalHud(uint8_t batPct) {
     display.setTextSize(1);
     display.drawString("NOTE TO VISITORS", 13, 53, 1);
 
-    // Decorative technical ticks to the right of the tab
     for (int16_t tx = 134; tx < 244; tx += 8) {
         display.fillRect(tx, 56, 4, 3, (tx % 16 == 0) ? TFT_RED : TFT_BLACK);
     }
 
-    // Note Frame Box (x = 3..246, y = 61..107, height = 47)
     display.drawRect(3, 61, 244, 47, TFT_BLACK);
     display.fillRect(3, 61, 5, 47, (g_state.accent == 1) ? TFT_RED : TFT_YELLOW);
     display.drawFastVLine(8, 61, 47, TFT_BLACK);
 
-    // Auto-size note font: if short (<= 34 chars and no more than 1manual break), use size 2!
     size_t noteLen = strlen(g_state.note);
     uint8_t noteSize = (noteLen <= 34) ? 2 : 1;
     drawWrappedText(g_state.note, 13, 65, 229, 39, noteSize, TFT_BLACK, TFT_WHITE);
@@ -421,14 +428,13 @@ static void renderModeTacticalHud(uint8_t batPct) {
     display.drawRightString(updStr, W - 4, 112, 1);
 }
 
-// Mode 1: Big Bulletin / Sticky Note Poster Mode (Max readability for messages)
+// Mode 1: Big Bulletin / Sticky Note Poster Mode
 static void renderModeBigNote(uint8_t batPct) {
     const int16_t W = 250;
     const int16_t H = 122;
 
     display.fillScreen(TFT_WHITE);
 
-    // Compact Top Status Bar (0..19)
     display.fillRect(0, 0, W, 20, TFT_BLACK);
     uint16_t pillCol = (g_state.accent == 1) ? TFT_RED : TFT_YELLOW;
     uint16_t pillTxt = (g_state.accent == 1) ? TFT_WHITE : TFT_BLACK;
@@ -441,15 +447,12 @@ static void renderModeBigNote(uint8_t batPct) {
     display.drawString(g_state.owner, 126, 6, 1);
     drawBatteryWidget(W - 23, 6, batPct);
 
-    // Hazard Stripe Divider (y = 20..24)
     drawHazardRect(0, 20, W, 5, TFT_RED, TFT_YELLOW, 6);
     display.drawFastHLine(0, 25, W, TFT_BLACK);
 
-    // Giant Note Area (y = 27..118)
     display.drawRect(2, 27, W - 4, H - 29, TFT_BLACK);
     display.drawRect(4, 29, W - 8, H - 33, TFT_BLACK);
 
-    // Corner brackets in Red
     display.fillRect(2, 27, 8, 3, TFT_RED);
     display.fillRect(2, 27, 3, 8, TFT_RED);
     display.fillRect(W - 10, 27, 8, 3, TFT_RED);
@@ -459,7 +462,6 @@ static void renderModeBigNote(uint8_t batPct) {
     uint8_t noteSize = (noteLen <= 54) ? 2 : 1;
     drawWrappedText(g_state.note, 10, 34, W - 20, 72, noteSize, TFT_BLACK, TFT_WHITE);
 
-    // Subtag pill in bottom-right corner
     if (g_state.subtag[0]) {
         int16_t tw = strlen(g_state.subtag) * 6 + 10;
         display.fillRect(W - tw - 6, H - 17, tw, 12, TFT_YELLOW);
@@ -470,14 +472,12 @@ static void renderModeBigNote(uint8_t batPct) {
     }
 }
 
-// Mode 2: Locker Ops Pinboard / Multi-Item Checklist (splits note by `;` or `~`)
+// Mode 2: Locker Ops Pinboard / Multi-Item Checklist
 static void renderModePinboard(uint8_t batPct) {
     const int16_t W = 250;
-    const int16_t H = 122;
 
     display.fillScreen(TFT_WHITE);
 
-    // Header
     display.fillRect(0, 0, W, 18, TFT_BLACK);
     display.fillRect(2, 2, 18, 14, TFT_RED);
     display.setTextColor(TFT_WHITE, TFT_RED);
@@ -488,7 +488,6 @@ static void renderModePinboard(uint8_t batPct) {
     display.drawString(g_state.status, 24, 5, 1);
     drawBatteryWidget(W - 23, 5, batPct);
 
-    // Split g_state.note by ';' or '~' or '\n' into up to 4 pinboard rows
     const char* p = g_state.note;
     for (int row = 0; row < 4; row++) {
         int16_t ry = 21 + row * 22;
@@ -502,7 +501,6 @@ static void renderModePinboard(uint8_t batPct) {
         display.setTextSize(1);
         display.drawString(numBuf, 8, ry + 6, 1);
 
-        // Extract next item
         while (*p == ' ' || *p == ';' || *p == '~' || *p == '\n') p++;
         char item[40];
         size_t i = 0;
@@ -513,19 +511,33 @@ static void renderModePinboard(uint8_t batPct) {
         while (*p && *p != ';' && *p != '~' && *p != '\n') p++;
 
         display.setTextColor(TFT_BLACK, TFT_WHITE);
-        if (item[0]) {
-            display.drawString(item, 29, ry + 6, 1);
-        } else {
-            display.drawString("---", 29, ry + 6, 1);
-        }
+        display.drawString(item[0] ? item : "---", 29, ry + 6, 1);
     }
 
-    // Footer
     display.fillRect(0, 110, W, 12, TFT_BLACK);
     display.setTextColor(TFT_YELLOW, TFT_BLACK);
     display.drawString(g_state.owner, 4, 112, 1);
     display.setTextColor(TFT_WHITE, TFT_BLACK);
     display.drawRightString(g_state.subtag, W - 4, 112, 1);
+}
+
+// Mode 3: Full Custom 250x122 4-Color Canvas pushed from Web Studio
+static void renderModeCustomCanvas() {
+    static const uint16_t kColorMap[4] = {
+        TFT_WHITE,  // 0
+        TFT_BLACK,  // 1
+        TFT_YELLOW, // 2
+        TFT_RED     // 3
+    };
+    for (uint16_t y = 0; y < CANVAS_H; y++) {
+        const uint8_t* rowPtr = &g_customCanvas[y * CANVAS_ROW_BYTES];
+        for (uint16_t x = 0; x < CANVAS_W; x++) {
+            uint8_t byteVal = rowPtr[x >> 2];
+            uint8_t shift   = (3 - (x & 3)) * 2;
+            uint8_t code    = (byteVal >> shift) & 0x03;
+            display.drawPixel(x, y, kColorMap[code]);
+        }
+    }
 }
 
 static void refreshDisplay() {
@@ -541,7 +553,9 @@ static void refreshDisplay() {
 
     display.setRotation(g_state.rotation);
 
-    if (g_state.mode == 1) {
+    if (g_state.mode == 3 && g_hasCustomCanvas) {
+        renderModeCustomCanvas();
+    } else if (g_state.mode == 1) {
         renderModeBigNote(pct);
     } else if (g_state.mode == 2) {
         renderModePinboard(pct);
@@ -554,6 +568,37 @@ static void refreshDisplay() {
     if (display.boardPtr()) {
         display.boardPtr()->powerOff();
     }
+}
+
+// ============================================================================
+// Base64 Decoder for Custom Canvas Row Streaming (IR|row|base64)
+// ============================================================================
+static int8_t b64Val(char c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+static size_t decodeBase64(const char* src, uint8_t* dst, size_t maxDst) {
+    size_t outIdx = 0;
+    uint32_t buf = 0;
+    int bits = 0;
+    while (*src && *src != '=') {
+        int8_t v = b64Val(*src++);
+        if (v < 0) continue;
+        buf = (buf << 6) | (uint32_t)v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            if (outIdx < maxDst) {
+                dst[outIdx++] = (uint8_t)((buf >> bits) & 0xFF);
+            }
+        }
+    }
+    return outIdx;
 }
 
 // ============================================================================
@@ -589,17 +634,40 @@ static void copyField(char* dst, size_t dstSize, const char* src, size_t len) {
 }
 
 static void handleCommand(char* line) {
-    // Trim trailing \r or spaces
     size_t len = strlen(line);
     while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n' || line[len - 1] == ' ')) {
         line[--len] = '\0';
     }
     if (len == 0) return;
 
-    Serial.print("CMD: ");
-    Serial.println(line);
-
     if (strcmp(line, "GET") == 0 || strcmp(line, "PING") == 0) {
+        g_sendStateToBle = true;
+        return;
+    }
+
+    // --- Custom Canvas Streaming Protocol ---
+    if (strcmp(line, "IMG_START") == 0) {
+        memset(g_customCanvas, 0x00, sizeof(g_customCanvas)); // Clear to white (0)
+        return;
+    }
+
+    if (strncmp(line, "IR|", 3) == 0) {
+        const char* p = line + 3;
+        const char* sep = strchr(p, '|');
+        if (!sep) return;
+        int row = atoi(p);
+        if (row >= 0 && row < (int)CANVAS_H) {
+            decodeBase64(sep + 1, &g_customCanvas[row * CANVAS_ROW_BYTES], CANVAS_ROW_BYTES);
+        }
+        return;
+    }
+
+    if (strcmp(line, "IMG_END") == 0) {
+        saveCustomCanvas();
+        g_state.mode = 3; // Custom Canvas Mode
+        g_state.updateCount++;
+        saveState();
+        g_needsRefresh   = true;
         g_sendStateToBle = true;
         return;
     }
@@ -621,6 +689,7 @@ static void handleCommand(char* line) {
             strncpy(g_state.subtag, kPresets[idx].subtag, sizeof(g_state.subtag) - 1);
             g_state.accent = kPresets[idx].accent;
             g_state.icon   = kPresets[idx].icon;
+            if (g_state.mode == 3) g_state.mode = 0;
             g_state.updateCount++;
             saveState();
             g_needsRefresh   = true;
@@ -632,6 +701,7 @@ static void handleCommand(char* line) {
     if (strncmp(line, "NOTE:", 5) == 0) {
         strncpy(g_state.note, line + 5, sizeof(g_state.note) - 1);
         g_state.note[sizeof(g_state.note) - 1] = '\0';
+        if (g_state.mode == 3) g_state.mode = 0;
         g_state.updateCount++;
         saveState();
         g_needsRefresh   = true;
@@ -642,6 +712,7 @@ static void handleCommand(char* line) {
     if (strncmp(line, "STATUS:", 7) == 0) {
         strncpy(g_state.status, line + 7, sizeof(g_state.status) - 1);
         g_state.status[sizeof(g_state.status) - 1] = '\0';
+        if (g_state.mode == 3) g_state.mode = 0;
         g_state.updateCount++;
         saveState();
         g_needsRefresh   = true;
@@ -657,7 +728,7 @@ static void handleCommand(char* line) {
 
         for (int i = 0; i < 6; i++) {
             const char* sep = strchr(p, '|');
-            if (!sep) return; // Malformed packet
+            if (!sep) return;
             fields[i]  = p;
             lengths[i] = (size_t)(sep - p);
             p = sep + 1;
@@ -670,7 +741,7 @@ static void handleCommand(char* line) {
         if (lengths[2] > 0) copyField(g_state.owner,  sizeof(g_state.owner),  fields[2], lengths[2]);
         g_state.accent = (uint8_t)(atoi(fields[3]) % 3);
         g_state.icon   = (uint8_t)(atoi(fields[4]) % 8);
-        g_state.mode   = (uint8_t)(atoi(fields[5]) % 3);
+        g_state.mode   = (uint8_t)(atoi(fields[5]) % 4);
         copyField(g_state.note, sizeof(g_state.note), fields[6], lengths[6]);
 
         g_state.updateCount++;
@@ -706,7 +777,6 @@ static void pollIncomingStreams() {
         }
     }
 
-    // Clear stale incomplete buffer if idle > 3 seconds
     if (g_cmdLen > 0 && (millis() - g_lastCmdCharMs > 3000)) {
         g_cmdBuf[g_cmdLen] = '\0';
         handleCommand(g_cmdBuf);
@@ -728,7 +798,6 @@ static void startBleAdvertising() {
     Bluefruit.ScanResponse.addName();
 
     Bluefruit.Advertising.restartOnDisconnect(true);
-    // Fast interval 100ms (160 * 0.625ms) for 30s, then 500ms (800 * 0.625ms) for long battery life
     Bluefruit.Advertising.setInterval(160, 800);
     Bluefruit.Advertising.setFastTimeout(30);
     Bluefruit.Advertising.start(0);
@@ -739,7 +808,6 @@ static void setupBle() {
     Bluefruit.begin();
     Bluefruit.setTxPower(4);
     Bluefruit.setName("LOCKER-EN05");
-    // Disable continuous blue status LED to conserve LiPo battery on the locker
     Bluefruit.autoConnLed(false);
 
     bledfu.begin();
@@ -752,7 +820,6 @@ static void setupBle() {
 // Physical Side Buttons Polling (KEY1=D1, KEY2=D2, KEY3=D9)
 // ============================================================================
 static void pollButtons() {
-    // KEY1: Cycle through status presets
     if (digitalRead(PIN_KEY1) == LOW) {
         delay(30);
         if (digitalRead(PIN_KEY1) == LOW) {
@@ -763,6 +830,7 @@ static void pollButtons() {
             strncpy(g_state.subtag, kPresets[idx].subtag, sizeof(g_state.subtag) - 1);
             g_state.accent = kPresets[idx].accent;
             g_state.icon   = kPresets[idx].icon;
+            if (g_state.mode == 3) g_state.mode = 0;
             g_state.updateCount++;
             saveState();
             g_needsRefresh   = true;
@@ -770,12 +838,12 @@ static void pollButtons() {
         }
     }
 
-    // KEY2: Cycle layout view mode (0: Tactical HUD -> 1: Big Note Poster -> 2: Pinboard Checklist)
     if (digitalRead(PIN_KEY2) == LOW) {
         delay(30);
         if (digitalRead(PIN_KEY2) == LOW) {
             while (digitalRead(PIN_KEY2) == LOW) delay(10);
-            g_state.mode = (g_state.mode + 1) % 3;
+            uint8_t maxModes = g_hasCustomCanvas ? 4 : 3;
+            g_state.mode = (g_state.mode + 1) % maxModes;
             g_state.updateCount++;
             saveState();
             g_needsRefresh   = true;
@@ -783,7 +851,6 @@ static void pollButtons() {
         }
     }
 
-    // KEY3: Short press = Fast BLE re-advertise + refresh; Hold > 1s = Flip 180 deg orientation
     if (digitalRead(PIN_KEY3) == LOW) {
         uint32_t t0 = millis();
         delay(30);
@@ -808,9 +875,6 @@ static void pollButtons() {
     }
 }
 
-// ============================================================================
-// Arduino Setup & Loop
-// ============================================================================
 void setup() {
     pinMode(PIN_KEY1, INPUT_PULLUP);
     pinMode(PIN_KEY2, INPUT_PULLUP);
@@ -849,6 +913,5 @@ void loop() {
         refreshDisplay();
     }
 
-    // FreeRTOS tick delay puts nRF52840 into low-power System-ON sleep between BLE/button events
     delay(50);
 }
