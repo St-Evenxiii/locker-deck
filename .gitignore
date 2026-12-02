@@ -1,4 +1,5 @@
 .arduino15/
 .build/
+.build-door/
 .build-cache/
 libraries/

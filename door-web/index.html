@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOOR // NOTICE — 4-Color E-Paper Bluetooth & USB Studio</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --card: #171c26;
+      --card-hi: #1f2634;
+      --border: #2c364a;
+      --text: #f3f5f9;
+      --muted: #8f9bb3;
+      --yellow: #f2c200;
+      --red: #e53935;
+      --green: #22c55e;
+      --blue: #38bdf8;
+      --radius: 10px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: var(--yellow);
+      color: #111;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.6px;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #10141d;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #556078;
+    }
+
+    .status-pill.connected {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .status-pill.connected .dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-pill.busy {
+      color: var(--yellow);
+      border-color: rgba(242, 194, 0, 0.5);
+    }
+    .status-pill.busy .dot {
+      background: var(--yellow);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-hi);
+      color: var(--text);
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #283144;
+      border-color: #445370;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #111;
+      border-color: var(--yellow);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #ffd426;
+      border-color: #ffd426;
+    }
+
+    .btn-ble {
+      background: #1e3a5f;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    .btn-ble:hover:not(:disabled) {
+      background: #244875;
+    }
+
+    .btn-usb {
+      background: #233024;
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+    .btn-usb:hover:not(:disabled) {
+      background: #2d422f;
+    }
+
+    .btn-danger {
+      background: #3a191c;
+      border-color: var(--red);
+      color: #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #522126;
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* E-Paper Preview Shell */
+    .epd-bezel {
+      background: #090b0f;
+      border: 3px solid #2d3546;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    #previewCanvas {
+      width: 100%;
+      max-width: 325px;
+      aspect-ratio: 250 / 122;
+      image-rendering: pixelated;
+      background: #f3f1e8;
+      border: 2px solid #222;
+      border-radius: 3px;
+    }
+
+    .epd-caption {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* Action Bar under preview */
+    .send-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .send-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-wrap.active { display: block; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), #ff9800);
+      transition: width 0.1s linear;
+    }
+
+    .telemetry {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+    }
+
+    .stat-box {
+      background: #11151e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.68rem; display: block; }
+    .stat-val { color: var(--text); font-weight: 700; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+    }
+
+    .tab.active {
+      background: var(--card-hi);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: #0f131c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    textarea { resize: vertical; min-height: 76px; font-family: var(--mono); }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    /* Presets */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .presets { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn span {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Color Swatches & Tools */
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 2px solid #44506a;
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+    }
+
+    .draw-stage {
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    #picEditorCanvas {
+      width: 192px;
+      height: 192px;
+      image-rendering: pixelated;
+      background: #f3f1e8;
+      border: 2px solid #44506a;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #fullEditorCanvas {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 250 / 122;
+      image-rendering: pixelated;
+      background: #f3f1e8;
+      border: 2px solid #44506a;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      width: 100%;
+    }
+    .range-row label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--yellow); }
+
+    /* Sleep / Power Card */
+    .sleep-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      background: #111622;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #c5d0e6;
+    }
+    .hint-box strong { color: var(--text); }
+
+    .log {
+      margin-top: 12px;
+      background: #0a0d12;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      height: 110px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #9bb0cf;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="badge">DOOR // E-INK</span>
+        <div>
+          <h1>4-Color Door Notice Studio</h1>
+          <p>XIAO ESP32-S3 Plus &bull; 2.13" B/W/R/Y ePaper &bull; Offline BLE &amp; USB &bull; Deep Sleep</p>
+        </div>
+      </div>
+      <div class="conn-bar">
+        <span id="connPill" class="status-pill"><span class="dot"></span><span id="connText">Disconnected</span></span>
+        <button id="btnBle" class="btn-ble">Connect Bluetooth</button>
+        <button id="btnUsb" class="btn-usb">Connect USB</button>
+        <button id="btnDisconnect" style="display:none;">Disconnect</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Live E-Paper Preview + Send + Deep Sleep -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Live 250&times;122 E-Paper Preview</span>
+          <span id="modeBadge" style="color: var(--yellow);">Mode 0</span>
+        </div>
+
+        <div class="epd-bezel">
+          <canvas id="previewCanvas" width="250" height="122"></canvas>
+          <div class="epd-caption">
+            <span>Black &bull; White &bull; Red &bull; Yellow</span>
+            <span id="orientLabel">Landscape</span>
+          </div>
+        </div>
+
+        <div class="send-stack">
+          <button id="btnSendSleep" class="btn-primary" disabled>Send to Door &amp; Deep Sleep</button>
+          <div class="send-row">
+            <button id="btnSendStay" disabled>Send &amp; Stay Awake</button>
+            <button id="btnFlip" disabled>Flip 180&deg;</button>
+          </div>
+          <div class="send-row">
+            <button id="btnSleepNow" class="btn-danger" disabled>Deep Sleep Now</button>
+            <button id="btnStayAwake" disabled>Keep Awake (Test)</button>
+          </div>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="telemetry">
+          <div class="stat-box">
+            <span class="stat-label">WAKE REASON</span>
+            <span id="statWake" class="stat-val">--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">UPDATES / SLEEP IN</span>
+            <span id="statUpdates" class="stat-val">--</span>
+          </div>
+        </div>
+
+        <div class="sleep-box">
+          <div class="panel-title" style="margin-bottom:8px;">Battery &amp; Sleep Settings</div>
+          <div class="row2">
+            <div class="field" style="margin-bottom:6px;">
+              <label for="inpTimeout">Wake Window (sec)</label>
+              <select id="inpTimeout">
+                <option value="30">30s (Max Battery)</option>
+                <option value="60">60s</option>
+                <option value="90" selected>90s (Default)</option>
+                <option value="180">180s (3 min)</option>
+                <option value="300">300s (5 min)</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label for="inpWakeInterval">Auto-Wake Timer</label>
+              <select id="inpWakeInterval">
+                <option value="0" selected>Off (Manual Wake)</option>
+                <option value="30">Every 30 min</option>
+                <option value="60">Every 60 min</option>
+                <option value="180">Every 3 hours</option>
+              </select>
+            </div>
+          </div>
+          <button id="btnSavePower" style="width:100%; margin-top:4px;" disabled>Apply Sleep Settings</button>
+        </div>
+
+        <div class="hint-box">
+          <strong>Waking from Deep Sleep (No WiFi):</strong><br />
+          Flip the driver board <strong>ON/OFF switch</strong> off &rarr; on, OR tap the XIAO <strong>R (Reset)</strong> / <strong>B (Boot)</strong> button, OR press an optional push-button wired to <strong>D4 + GND</strong>. The tiny orange LED blinks while BLE is ready!
+        </div>
+
+        <div id="logBox" class="log">Ready. Wake your door display and click Connect Bluetooth or Connect USB.</div>
+      </div>
+
+      <!-- Right Column: Content Editors -->
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="notice">1. Door Notice</button>
+          <button class="tab" data-tab="picmsg">2. Small Picture + Message</button>
+          <button class="tab" data-tab="full">3. Full 4-Color Picture / Draw</button>
+        </div>
+
+        <!-- TAB 1: Door Status & Notice -->
+        <div id="tab-notice" class="tab-pane active">
+          <div class="panel-title">Quick Door Presets</div>
+          <div class="presets">
+            <button class="preset-btn" data-preset="0">COME ON IN<span>Door is open</span></button>
+            <button class="preset-btn" data-preset="1">IN A MEETING<span>Please knock</span></button>
+            <button class="preset-btn" data-preset="2">OUT RIGHT NOW<span>Back soon</span></button>
+            <button class="preset-btn" data-preset="3">DEEP FOCUS<span>Headphones on</span></button>
+            <button class="preset-btn" data-preset="4">DO NOT DISTURB<span>Urgent only</span></button>
+            <button class="preset-btn" data-preset="5">SLEEPING<span>Shhh / quiet</span></button>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="inpStatus">Status Title (max 24 chars)</label>
+              <input id="inpStatus" type="text" maxlength="24" value="COME ON IN" />
+            </div>
+            <div class="field">
+              <label for="inpSubtag">Subtag / ETA (max 24 chars)</label>
+              <input id="inpSubtag" type="text" maxlength="24" value="DOOR IS OPEN" />
+            </div>
+          </div>
+
+          <div class="row3">
+            <div class="field">
+              <label for="inpLayout">Layout Style</label>
+              <select id="inpLayout">
+                <option value="0">Status Card + Note</option>
+                <option value="1">Big Door Notice</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpAccent">Banner Color</label>
+              <select id="inpAccent">
+                <option value="0">Yellow</option>
+                <option value="1">Red</option>
+                <option value="2">Black</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpIcon">Icon</label>
+              <select id="inpIcon">
+                <option value="0">House / Open</option>
+                <option value="1">Alert / Meeting</option>
+                <option value="2">Coffee / Out</option>
+                <option value="3">Laptop / Focus</option>
+                <option value="4">Lock / DND</option>
+                <option value="5">Envelope / Note</option>
+                <option value="6">Heart</option>
+                <option value="7">Moon / Sleep</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inpMessage">Door Message (use Enter for new lines, max 170 chars)</label>
+            <textarea id="inpMessage" maxlength="170">Grabbing coffee — back around 3:30 PM. Please leave packages by the door!</textarea>
+          </div>
+        </div>
+
+        <!-- TAB 2: Small Picture (96x96) + Message -->
+        <div id="tab-picmsg" class="tab-pane">
+          <div class="panel-title">Small 96&times;96 4-Color Picture (Left) + Message (Right)</div>
+
+          <div class="draw-stage">
+            <canvas id="picEditorCanvas" width="96" height="96"></canvas>
+
+            <div class="toolbar">
+              <input id="picFileInput" type="file" accept="image/*" style="display:none;" />
+              <button id="btnUploadPic" class="btn-primary">Upload Photo / Icon</button>
+              <select id="selSticker" style="width:auto;">
+                <option value="">Built-in Stickers...</option>
+                <option value="coffee">Hot Coffee</option>
+                <option value="cat">Door Cat</option>
+                <option value="dnd">Stop / DND</option>
+                <option value="package">Leave Package</option>
+                <option value="moon">Sleeping Moon</option>
+                <option value="smiley">Friendly Smile</option>
+              </select>
+              <button id="btnClearPic">Clear</button>
+            </div>
+
+            <div class="toolbar">
+              <div class="swatches" id="picSwatches">
+                <button class="swatch active" data-c="1" style="background:#161616;" title="Black"></button>
+                <button class="swatch" data-c="3" style="background:#c62828;" title="Red"></button>
+                <button class="swatch" data-c="2" style="background:#f2c200;" title="Yellow"></button>
+                <button class="swatch" data-c="0" style="background:#f3f1e8;" title="White"></button>
+              </div>
+              <select id="picBrushSize" style="width:auto;">
+                <option value="1">Brush 1px</option>
+                <option value="2" selected>Brush 2px</option>
+                <option value="4">Brush 4px</option>
+                <option value="7">Brush 7px</option>
+              </select>
+              <select id="picDither" style="width:auto;">
+                <option value="floyd">Floyd-Steinberg</option>
+                <option value="atkinson" selected>Atkinson (Clean)</option>
+                <option value="none">Crisp / No Dither</option>
+              </select>
+            </div>
+
+            <div class="range-row">
+              <div>
+                <label>Zoom <span id="picZoomVal">1.0x</span></label>
+                <input id="picZoom" type="range" min="0.5" max="3" step="0.05" value="1" />
+              </div>
+              <div>
+                <label>Brightness <span id="picBrightVal">0</span></label>
+                <input id="picBright" type="range" min="-80" max="80" step="2" value="0" />
+              </div>
+              <div>
+                <label>Contrast <span id="picContrastVal">1.1</span></label>
+                <input id="picContrast" type="range" min="0.5" max="2.2" step="0.05" value="1.1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="inpPicStatus">Right Banner Title</label>
+              <input id="inpPicStatus" type="text" maxlength="20" value="BE RIGHT BACK" />
+            </div>
+            <div class="field">
+              <label for="inpPicSubtag">Subtag (Red text)</label>
+              <input id="inpPicSubtag" type="text" maxlength="20" value="BACK IN 15 MIN" />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="inpPicAccent">Banner Color</label>
+              <select id="inpPicAccent">
+                <option value="0">Yellow</option>
+                <option value="1">Red</option>
+                <option value="2">Black</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpPicMsg">Side Message</label>
+              <input id="inpPicMsg" type="text" maxlength="120" value="Out grabbing lunch! Text me if you need anything." />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Full 250x122 4-Color Picture & Draw Studio -->
+        <div id="tab-full" class="tab-pane">
+          <div class="panel-title">Full 250&times;122 4-Color Picture &amp; Drawing Canvas</div>
+
+          <div class="draw-stage">
+            <canvas id="fullEditorCanvas" width="250" height="122"></canvas>
+
+            <div class="toolbar">
+              <input id="fullFileInput" type="file" accept="image/*" style="display:none;" />
+              <button id="btnUploadFull" class="btn-primary">Upload Full Picture</button>
+              <button id="btnStampText">Stamp Text</button>
+              <button id="btnClearFull">Clear White</button>
+            </div>
+
+            <div class="toolbar">
+              <div class="swatches" id="fullSwatches">
+                <button class="swatch active" data-c="1" style="background:#161616;" title="Black"></button>
+                <button class="swatch" data-c="3" style="background:#c62828;" title="Red"></button>
+                <button class="swatch" data-c="2" style="background:#f2c200;" title="Yellow"></button>
+                <button class="swatch" data-c="0" style="background:#f3f1e8;" title="White"></button>
+              </div>
+              <select id="fullBrushSize" style="width:auto;">
+                <option value="1">1px</option>
+                <option value="2" selected>2px</option>
+                <option value="4">4px</option>
+                <option value="8">8px</option>
+              </select>
+              <select id="fullDither" style="width:auto;">
+                <option value="floyd">Floyd-Steinberg</option>
+                <option value="atkinson" selected>Atkinson (Clean)</option>
+                <option value="none">Crisp / No Dither</option>
+              </select>
+            </div>
+
+            <div class="range-row">
+              <div>
+                <label>Zoom <span id="fullZoomVal">1.0x</span></label>
+                <input id="fullZoom" type="range" min="0.5" max="3" step="0.05" value="1" />
+              </div>
+              <div>
+                <label>Brightness <span id="fullBrightVal">0</span></label>
+                <input id="fullBright" type="range" min="-80" max="80" step="2" value="0" />
+              </div>
+              <div>
+                <label>Contrast <span id="fullContrastVal">1.1</span></label>
+                <input id="fullContrast" type="range" min="0.5" max="2.2" step="0.05" value="1.1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="inpStampText">Text to Stamp on Canvas</label>
+              <input id="inpStampText" type="text" placeholder="e.g. KNOCK FIRST!" value="KNOCK FIRST!" />
+            </div>
+            <div class="field">
+              <label for="inpStampSize">Stamp Font Size</label>
+              <select id="inpStampSize">
+                <option value="14">Small (14px)</option>
+                <option value="20" selected>Medium (20px)</option>
+                <option value="28">Large (28px)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Constants & 4-Color E-Ink Palette
+    // 2bpp codes: 0 = White, 1 = Black, 2 = Yellow, 3 = Red
+    // =========================================================================
+    const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+    const DISP_W = 250, DISP_H = 122;
+    const PIC_W  = 96,  PIC_H  = 96;
+
+    // Realistic e-paper preview colors & matching RGB targets for dithering
+    const PALETTE = [
+      { code: 0, hex: '#f3f1e8', r: 245, g: 245, b: 240 }, // White
+      { code: 1, hex: '#161616', r: 20,  g: 20,  b: 20  }, // Black
+      { code: 2, hex: '#f2c200', r: 245, g: 205, b: 15  }, // Yellow
+      { code: 3, hex: '#c62828', r: 205, g: 38,  b: 32  }, // Red
+    ];
+
+    const PRESETS = [
+      { status: 'COME ON IN',     subtag: 'DOOR IS OPEN',  accent: 0, icon: 0 },
+      { status: 'IN A MEETING',   subtag: 'PLEASE KNOCK',  accent: 1, icon: 1 },
+      { status: 'OUT RIGHT NOW',  subtag: 'BACK SOON',     accent: 0, icon: 2 },
+      { status: 'DEEP FOCUS',     subtag: 'HEADPHONES ON', accent: 2, icon: 3 },
+      { status: 'DO NOT DISTURB', subtag: 'URGENT ONLY',   accent: 1, icon: 4 },
+      { status: 'SLEEPING',       subtag: 'SHHH / QUIET',  accent: 2, icon: 7 },
+    ];
+
+    // 16x16 1-bit icons matching firmware
+    const ICONS_16 = [
+      [0x01,0x80,0x03,0xC0,0x07,0xE0,0x0F,0xF0,0x1F,0xF8,0x3F,0xFC,0x7F,0xFE,0xFF,0xFF,0x3F,0xFC,0x38,0x1C,0x38,0x1C,0x39,0x9C,0x39,0x9C,0x39,0x9C,0x39,0x9C,0x3F,0xFC],
+      [0x01,0x80,0x03,0xC0,0x03,0xC0,0x06,0x60,0x06,0x60,0x0D,0xB0,0x0D,0xB0,0x19,0x98,0x19,0x98,0x31,0x8C,0x30,0x0C,0x61,0x86,0x61,0x86,0xC0,0x03,0xFF,0xFF,0x7F,0xFE],
+      [0x04,0x40,0x08,0x80,0x04,0x40,0x00,0x00,0x7F,0xF0,0x40,0x1C,0x40,0x14,0x40,0x14,0x40,0x14,0x40,0x1C,0x40,0x10,0x20,0x20,0x1F,0xC0,0x00,0x00,0xFF,0xFC,0x00,0x00],
+      [0x3F,0xFC,0x40,0x02,0x5F,0xFA,0x50,0x0A,0x56,0x0A,0x53,0x0A,0x51,0x8A,0x53,0x0A,0x56,0x7A,0x50,0x0A,0x5F,0xFA,0x40,0x02,0x7F,0xFE,0xFF,0xFF,0x80,0x01,0xFF,0xFF],
+      [0x07,0xE0,0x0C,0x30,0x18,0x18,0x18,0x18,0x18,0x18,0x18,0x18,0x7F,0xFE,0xFF,0xFF,0xFF,0xFF,0xFE,0x7F,0xFC,0x3F,0xFE,0x7F,0xFE,0x7F,0xFF,0xFF,0xFF,0xFF,0x7F,0xFE],
+      [0x00,0x00,0xFF,0xFF,0xC0,0x03,0xA0,0x05,0x90,0x09,0x88,0x11,0x84,0x21,0x82,0x41,0x81,0x81,0x88,0x11,0x90,0x09,0xA0,0x05,0xC0,0x03,0xFF,0xFF,0x00,0x00,0x00,0x00],
+      [0x00,0x00,0x1C,0x38,0x3E,0x7C,0x7F,0xFE,0x7F,0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x7F,0xFE,0x3F,0xFC,0x1F,0xF8,0x0F,0xF0,0x07,0xE0,0x03,0xC0,0x01,0x80,0x00,0x00],
+      [0x03,0xE0,0x0F,0x84,0x1E,0x0E,0x3C,0x04,0x38,0x00,0x78,0x20,0x78,0x70,0x78,0x20,0x78,0x00,0x3C,0x00,0x3E,0x00,0x1F,0x06,0x0F,0xDE,0x07,0xFC,0x01,0xF0,0x00,0x00]
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let activeTab = 'notice'; // 'notice' | 'picmsg' | 'full'
+    let transport = null;     // 'ble' | 'usb' | null
+    let bleDevice = null, bleRx = null, bleTx = null;
+    let usbPort = null, usbWriter = null, usbReader = null, usbReadAbort = false;
+    let rxLineBuf = '';
+    let isSending = false;
+
+    // 2bpp pixel arrays (1 byte per pixel in JS for easy editing: 0..3)
+    const picPixels  = new Uint8Array(PIC_W * PIC_H);
+    const fullPixels = new Uint8Array(DISP_W * DISP_H);
+
+    // Uploaded source images (for live zoom/dither tweaking)
+    let picSourceImg  = null;
+    let fullSourceImg = null;
+
+    let picBrushColor  = 1;
+    let fullBrushColor = 1;
+
+    // =========================================================================
+    // DOM Elements
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const previewCanvas = $('previewCanvas');
+    const previewCtx    = previewCanvas.getContext('2d');
+    const picCanvas     = $('picEditorCanvas');
+    const picCtx        = picCanvas.getContext('2d');
+    const fullCanvas    = $('fullEditorCanvas');
+    const fullCtx       = fullCanvas.getContext('2d');
+
+    function log(msg) {
+      const box = $('logBox');
+      const ts = new Date().toLocaleTimeString([], { hour12: false });
+      box.textContent += `\n[${ts}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setConnectedUI(modeName, busy = false) {
+      const pill = $('connPill');
+      const txt  = $('connText');
+      pill.classList.remove('connected', 'busy');
+      const connected = Boolean(modeName);
+
+      if (busy) {
+        pill.classList.add('busy');
+        txt.textContent = modeName;
+      } else if (connected) {
+        pill.classList.add('connected');
+        txt.textContent = modeName;
+      } else {
+        txt.textContent = 'Disconnected';
+      }
+
+      $('btnBle').style.display = connected ? 'none' : 'inline-block';
+      $('btnUsb').style.display = connected ? 'none' : 'inline-block';
+      $('btnDisconnect').style.display = connected ? 'inline-block' : 'none';
+
+      const enable = connected && !busy;
+      ['btnSendSleep', 'btnSendStay', 'btnFlip', 'btnSleepNow', 'btnStayAwake', 'btnSavePower']
+        .forEach(id => $(id).disabled = !enable);
+    }
+
+    function setProgress(pct) {
+      const wrap = $('progressWrap');
+      const fill = $('progressFill');
+      if (pct === null) {
+        wrap.classList.remove('active');
+        fill.style.width = '0%';
+      } else {
+        wrap.classList.add('active');
+        fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+    }
+
+    // =========================================================================
+    // 4-Color Dithering Engine (RGB -> 0:White, 1:Black, 2:Yellow, 3:Red)
+    // =========================================================================
+    function nearestPalette(r, g, b) {
+      let best = 0, bestD = Infinity;
+      for (let i = 0; i < PALETTE.length; i++) {
+        const p = PALETTE[i];
+        const dr = r - p.r, dg = g - p.g, db = b - p.b;
+        // Weighted perceptual distance favoring vivid red & yellow accuracy
+        const d = dr * dr * 0.30 + dg * dg * 0.59 + db * db * 0.11;
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best;
+    }
+
+    function ditherImageToPixels(img, dstPixels, w, h, zoom, bright, contrast, ditherMode) {
+      const tmp = document.createElement('canvas');
+      tmp.width = w; tmp.height = h;
+      const ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Cover-fit with zoom
+      const scaleBase = Math.max(w / img.width, h / img.height);
+      const scale = scaleBase * zoom;
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const buf = new Float32Array(w * h * 3);
+
+      for (let i = 0; i < w * h; i++) {
+        for (let c = 0; c < 3; c++) {
+          let v = d[i * 4 + c];
+          v = (v - 128) * contrast + 128 + bright;
+          buf[i * 3 + c] = Math.max(0, Math.min(255, v));
+        }
+      }
+
+      const addErr = (x, y, er, eg, eb, factor) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const idx = (y * w + x) * 3;
+        buf[idx]     = Math.max(0, Math.min(255, buf[idx]     + er * factor));
+        buf[idx + 1] = Math.max(0, Math.min(255, buf[idx + 1] + eg * factor));
+        buf[idx + 2] = Math.max(0, Math.min(255, buf[idx + 2] + eb * factor));
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 3;
+          const r = buf[idx], g = buf[idx + 1], b = buf[idx + 2];
+          const pIdx = nearestPalette(r, g, b);
+          dstPixels[y * w + x] = PALETTE[pIdx].code;
+
+          if (ditherMode === 'none') continue;
+          const p = PALETTE[pIdx];
+          const er = r - p.r, eg = g - p.g, eb = b - p.b;
+
+          if (ditherMode === 'floyd') {
+            addErr(x + 1, y,     er, eg, eb, 7 / 16);
+            addErr(x - 1, y + 1, er, eg, eb, 3 / 16);
+            addErr(x,     y + 1, er, eg, eb, 5 / 16);
+            addErr(x + 1, y + 1, er, eg, eb, 1 / 16);
+          } else { // Atkinson (clean e-paper look with less muddiness)
+            const k = 1 / 8;
+            addErr(x + 1, y,     er, eg, eb, k);
+            addErr(x + 2, y,     er, eg, eb, k);
+            addErr(x - 1, y + 1, er, eg, eb, k);
+            addErr(x,     y + 1, er, eg, eb, k);
+            addErr(x + 1, y + 1, er, eg, eb, k);
+            addErr(x,     y + 2, er, eg, eb, k);
+          }
+        }
+      }
+    }
+
+    function paintPixelsToCanvas(pixels, ctx, w, h) {
+      const img = ctx.createImageData(w, h);
+      const data = img.data;
+      for (let i = 0; i < w * h; i++) {
+        const p = PALETTE[pixels[i] & 3];
+        data[i * 4]     = p.r;
+        data[i * 4 + 1] = p.g;
+        data[i * 4 + 2] = p.b;
+        data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // =========================================================================
+    // Built-in Cute 96x96 4-Color Door Stickers
+    // =========================================================================
+    function drawSticker(name) {
+      picSourceImg = null;
+      const c = document.createElement('canvas');
+      c.width = PIC_W; c.height = PIC_H;
+      const g = c.getContext('2d');
+      g.fillStyle = PALETTE[0].hex;
+      g.fillRect(0, 0, PIC_W, PIC_H);
+
+      if (name === 'coffee') {
+        // Warm yellow background circle
+        g.fillStyle = PALETTE[2].hex;
+        g.beginPath(); g.arc(48, 52, 38, 0, Math.PI * 2); g.fill();
+        // Steam
+        g.strokeStyle = PALETTE[3].hex; g.lineWidth = 4; g.lineCap = 'round';
+        [34, 48, 62].forEach(x => {
+          g.beginPath(); g.moveTo(x, 28); g.quadraticCurveTo(x - 5, 20, x + 2, 13); g.stroke();
+        });
+        // Mug
+        g.fillStyle = PALETTE[1].hex;
+        g.fillRect(24, 38, 44, 38);
+        g.fillStyle = PALETTE[0].hex;
+        g.fillRect(29, 43, 34, 28);
+        g.fillStyle = PALETTE[3].hex;
+        g.fillRect(32, 48, 28, 10);
+        // Handle
+        g.strokeStyle = PALETTE[1].hex; g.lineWidth = 5;
+        g.beginPath(); g.arc(68, 56, 10, -Math.PI / 2, Math.PI / 2); g.stroke();
+        // Saucer
+        g.fillStyle = PALETTE[1].hex;
+        g.fillRect(18, 78, 58, 6);
+      } else if (name === 'cat') {
+        g.fillStyle = PALETTE[2].hex;
+        g.fillRect(0, 62, 96, 34);
+        // Ears
+        g.fillStyle = PALETTE[1].hex;
+        g.beginPath(); g.moveTo(22, 44); g.lineTo(26, 16); g.lineTo(44, 32); g.fill();
+        g.beginPath(); g.moveTo(74, 44); g.lineTo(70, 16); g.lineTo(52, 32); g.fill();
+        // Head
+        g.beginPath(); g.arc(48, 52, 28, 0, Math.PI * 2); g.fill();
+        // Inner ears
+        g.fillStyle = PALETTE[3].hex;
+        g.beginPath(); g.moveTo(26, 39); g.lineTo(29, 23); g.lineTo(39, 33); g.fill();
+        g.beginPath(); g.moveTo(70, 39); g.lineTo(67, 23); g.lineTo(57, 33); g.fill();
+        // Eyes
+        g.fillStyle = PALETTE[2].hex;
+        g.beginPath(); g.arc(37, 48, 6, 0, Math.PI * 2); g.arc(59, 48, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = PALETTE[1].hex;
+        g.fillRect(35, 44, 4, 8); g.fillRect(57, 44, 4, 8);
+        // Nose + mouth
+        g.fillStyle = PALETTE[3].hex;
+        g.beginPath(); g.moveTo(44, 57); g.lineTo(52, 57); g.lineTo(48, 62); g.fill();
+        // Whiskers
+        g.strokeStyle = PALETTE[0].hex; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(14, 54); g.lineTo(32, 57); g.moveTo(14, 62); g.lineTo(32, 61);
+        g.moveTo(82, 54); g.lineTo(64, 57); g.moveTo(82, 62); g.lineTo(64, 61); g.stroke();
+      } else if (name === 'dnd') {
+        g.fillStyle = PALETTE[3].hex;
+        g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = PALETTE[1].hex; g.lineWidth = 4; g.stroke();
+        g.fillStyle = PALETTE[0].hex;
+        g.fillRect(20, 41, 56, 14);
+      } else if (name === 'package') {
+        g.fillStyle = PALETTE[2].hex;
+        g.fillRect(16, 26, 64, 54);
+        g.strokeStyle = PALETTE[1].hex; g.lineWidth = 4;
+        g.strokeRect(16, 26, 64, 54);
+        g.fillStyle = PALETTE[3].hex;
+        g.fillRect(42, 26, 12, 54);
+        g.fillRect(16, 46, 64, 10);
+        // Arrow down
+        g.fillStyle = PALETTE[1].hex;
+        g.fillRect(44, 6, 8, 12);
+        g.beginPath(); g.moveTo(36, 15); g.lineTo(60, 15); g.lineTo(48, 25); g.fill();
+      } else if (name === 'moon') {
+        g.fillStyle = PALETTE[1].hex;
+        g.fillRect(0, 0, 96, 96);
+        g.fillStyle = PALETTE[2].hex;
+        g.beginPath(); g.arc(44, 50, 28, 0, Math.PI * 2); g.fill();
+        g.fillStyle = PALETTE[1].hex;
+        g.beginPath(); g.arc(56, 44, 24, 0, Math.PI * 2); g.fill();
+        // Zzz
+        g.fillStyle = PALETTE[0].hex;
+        g.font = 'bold 16px monospace'; g.fillText('Z', 56, 30);
+        g.font = 'bold 12px monospace'; g.fillText('z', 70, 22);
+        g.fillStyle = PALETTE[3].hex;
+        g.fillRect(18, 20, 4, 4); g.fillRect(74, 72, 4, 4);
+      } else { // smiley
+        g.fillStyle = PALETTE[2].hex;
+        g.beginPath(); g.arc(48, 48, 38, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = PALETTE[1].hex; g.lineWidth = 4; g.stroke();
+        g.fillStyle = PALETTE[1].hex;
+        g.beginPath(); g.arc(35, 39, 5, 0, Math.PI * 2); g.arc(61, 39, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = PALETTE[3].hex;
+        g.beginPath(); g.arc(24, 52, 5, 0, Math.PI * 2); g.arc(72, 52, 5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = PALETTE[1].hex; g.lineWidth = 5; g.lineCap = 'round';
+        g.beginPath(); g.arc(48, 48, 21, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+      }
+
+      // Quantize into picPixels
+      const imgData = g.getImageData(0, 0, PIC_W, PIC_H).data;
+      for (let i = 0; i < PIC_W * PIC_H; i++) {
+        picPixels[i] = nearestPalette(imgData[i*4], imgData[i*4+1], imgData[i*4+2]);
+      }
+      paintPixelsToCanvas(picPixels, picCtx, PIC_W, PIC_H);
+      renderLivePreview();
+    }
+
+    // =========================================================================
+    // Live Preview Renderer (Exact Match to Firmware Layouts)
+    // =========================================================================
+    function accentColors(acc) {
+      if (acc === 1) return { bg: PALETTE[3].hex, fg: PALETTE[0].hex };
+      if (acc === 2) return { bg: PALETTE[1].hex, fg: PALETTE[2].hex };
+      return { bg: PALETTE[2].hex, fg: PALETTE[1].hex };
+    }
+
+    function drawIcon16Preview(ctx, x, y, idx, fg, bg) {
+      const bmp = ICONS_16[idx % 8];
+      for (let r = 0; r < 16; r++) {
+        const bits = (bmp[r * 2] << 8) | bmp[r * 2 + 1];
+        for (let c = 0; c < 16; c++) {
+          ctx.fillStyle = (bits & (0x8000 >> c)) ? fg : bg;
+          ctx.fillRect(x + c, y + r, 1, 1);
+        }
+      }
+    }
+
+    function drawWrappedPreview(ctx, text, x, y, maxW, maxH, size, color) {
+      const charW = 6 * size;
+      const lineH = size === 1 ? 10 : 18;
+      const maxCols = Math.max(1, Math.floor(maxW / charW));
+      const maxLines = Math.max(1, Math.floor(maxH / lineH));
+
+      ctx.fillStyle = color;
+      ctx.font = `bold ${size === 1 ? 9 : 16}px monospace`;
+      ctx.textBaseline = 'top';
+
+      const paragraphs = (text || '').split(/\n|~/);
+      let lineNum = 0;
+      for (const para of paragraphs) {
+        const words = para.split(' ');
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (test.length <= maxCols) {
+            cur = test;
+          } else {
+            if (cur && lineNum < maxLines) {
+              ctx.fillText(cur, x, y + lineNum * lineH);
+              lineNum++;
+            }
+            cur = w.slice(0, maxCols);
+          }
+        }
+        if (cur && lineNum < maxLines) {
+          ctx.fillText(cur, x, y + lineNum * lineH);
+          lineNum++;
+        }
+      }
+    }
+
+    function renderLivePreview() {
+      const ctx = previewCtx;
+      ctx.fillStyle = PALETTE[0].hex;
+      ctx.fillRect(0, 0, DISP_W, DISP_H);
+
+      if (activeTab === 'full') {
+        $('modeBadge').textContent = 'Mode 3 • Full Canvas';
+        paintPixelsToCanvas(fullPixels, ctx, DISP_W, DISP_H);
+        return;
+      }
+
+      if (activeTab === 'picmsg') {
+        $('modeBadge').textContent = 'Mode 2 • Pic + Msg';
+        const status = $('inpPicStatus').value.trim() || 'NOTICE';
+        const subtag = $('inpPicSubtag').value.trim();
+        const msg    = $('inpPicMsg').value.trim();
+        const acc    = accentColors(parseInt($('inpPicAccent').value, 10));
+
+        // Left 96x96 picture frame
+        ctx.strokeStyle = PALETTE[1].hex;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(5.5, 11.5, PIC_W + 1, PIC_H + 1);
+        ctx.drawImage(picCanvas, 6, 12);
+
+        const rx = PIC_W + 14;
+        const rw = DISP_W - rx - 4;
+        ctx.fillStyle = acc.bg;
+        ctx.fillRect(rx, 8, rw, 22);
+        ctx.strokeRect(rx + 0.5, 8.5, rw - 1, 21);
+
+        ctx.fillStyle = acc.fg;
+        ctx.font = 'bold 10px monospace';
+        ctx.textBaseline = 'top';
+        ctx.fillText(status.slice(0, 20), rx + 5, 14);
+
+        if (subtag) {
+          ctx.fillStyle = PALETTE[3].hex;
+          ctx.font = 'bold 9px monospace';
+          ctx.fillText(subtag.slice(0, 20), rx + 2, 34);
+          ctx.fillStyle = PALETTE[1].hex;
+          ctx.fillRect(rx, 45, rw, 1);
+          drawWrappedPreview(ctx, msg, rx + 2, 50, rw - 4, 66, 1, PALETTE[1].hex);
+        } else {
+          drawWrappedPreview(ctx, msg, rx + 2, 36, rw - 4, 80, 1, PALETTE[1].hex);
+        }
+        return;
+      }
+
+      // Notice tab (Mode 0 or 1)
+      const layout = parseInt($('inpLayout').value, 10);
+      const status = $('inpStatus').value.trim() || 'STATUS';
+      const subtag = $('inpSubtag').value.trim();
+      const msg    = $('inpMessage').value.trim();
+      const acc    = accentColors(parseInt($('inpAccent').value, 10));
+      const icon   = parseInt($('inpIcon').value, 10);
+
+      if (layout === 1) {
+        $('modeBadge').textContent = 'Mode 1 • Big Notice';
+        ctx.fillStyle = acc.bg;
+        ctx.fillRect(0, 0, DISP_W, 24);
+        ctx.fillStyle = PALETTE[1].hex;
+        ctx.fillRect(0, 24, DISP_W, 2);
+
+        ctx.fillStyle = acc.fg;
+        ctx.font = 'bold 10px monospace';
+        ctx.textBaseline = 'top';
+        ctx.fillText(status, 8, 7);
+        const sw = ctx.measureText(subtag).width;
+        ctx.fillText(subtag, DISP_W - 8 - sw, 7);
+
+        const size = msg.length <= 54 ? 2 : 1;
+        drawWrappedPreview(ctx, msg, 8, 32, DISP_W - 16, 84, size, PALETTE[1].hex);
+      } else {
+        $('modeBadge').textContent = 'Mode 0 • Status Card';
+        ctx.fillStyle = acc.bg;
+        ctx.fillRect(0, 0, DISP_W, 44);
+        ctx.fillStyle = PALETTE[1].hex;
+        ctx.fillRect(0, 44, DISP_W, 2);
+
+        // Icon badge
+        ctx.fillStyle = PALETTE[1].hex;
+        ctx.fillRect(6, 6, 32, 32);
+        ctx.strokeStyle = PALETTE[0].hex;
+        ctx.strokeRect(6.5, 6.5, 31, 31);
+        drawIcon16Preview(ctx, 14, 14, icon, PALETTE[2].hex, PALETTE[1].hex);
+
+        ctx.fillStyle = acc.fg;
+        ctx.textBaseline = 'top';
+        ctx.font = status.length <= 15 ? 'bold 17px monospace' : 'bold 11px monospace';
+        ctx.fillText(status, 46, status.length <= 15 ? 8 : 11);
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(subtag, 46, 30);
+
+        // Notice frame
+        ctx.strokeStyle = PALETTE[1].hex;
+        ctx.strokeRect(4.5, 50.5, DISP_W - 9, 67);
+        ctx.fillStyle = PALETTE[1].hex;
+        ctx.fillRect(10, 47, 54, 10);
+        ctx.fillStyle = PALETTE[2].hex;
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText(' NOTICE', 13, 48);
+
+        const size = (msg.length <= 36 && !msg.includes('\n')) ? 2 : 1;
+        drawWrappedPreview(ctx, msg, 10, 61, DISP_W - 20, 54, size, PALETTE[1].hex);
+      }
+    }
+
+    // =========================================================================
+    // Freehand Pixel Painting for Both Canvases
+    // =========================================================================
+    function attachPixelPainter(canvas, ctx, pixels, w, h, getBrushColor, getBrushSize) {
+      let drawing = false;
+      const paintAt = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const cx = Math.floor(((clientX - rect.left) / rect.width) * w);
+        const cy = Math.floor(((clientY - rect.top) / rect.height) * h);
+        const col = getBrushColor();
+        const r = Math.floor(getBrushSize() / 2);
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const x = cx + dx, y = cy + dy;
+            if (x >= 0 && x < w && y >= 0 && y < h) {
+              pixels[y * w + x] = col;
+            }
+          }
+        }
+        paintPixelsToCanvas(pixels, ctx, w, h);
+        renderLivePreview();
+      };
+      canvas.addEventListener('pointerdown', e => { drawing = true; canvas.setPointerCapture(e.pointerId); paintAt(e); });
+      canvas.addEventListener('pointermove', e => { if (drawing) paintAt(e); });
+      canvas.addEventListener('pointerup',   () => { drawing = false; });
+      canvas.addEventListener('pointercancel', () => { drawing = false; });
+    }
+
+    attachPixelPainter(picCanvas, picCtx, picPixels, PIC_W, PIC_H, () => picBrushColor, () => parseInt($('picBrushSize').value, 10));
+    attachPixelPainter(fullCanvas, fullCtx, fullPixels, DISP_W, DISP_H, () => fullBrushColor, () => parseInt($('fullBrushSize').value, 10));
+
+    // =========================================================================
+    // 2bpp Packing + Base64 Encoding for Fast BLE/USB Streaming
+    // =========================================================================
+    function packRowsToBase64(pixels, width, startRow, rowCount) {
+      const rowBytes = Math.ceil(width / 4);
+      const bytes = new Uint8Array(rowBytes * rowCount);
+      for (let r = 0; r < rowCount; r++) {
+        const y = startRow + r;
+        const dstOff = r * rowBytes;
+        for (let x = 0; x < width; x++) {
+          const code = pixels[y * width + x] & 0x03;
+          const shift = (3 - (x & 3)) * 2;
+          bytes[dstOff + (x >> 2)] |= (code << shift);
+        }
+      }
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    // =========================================================================
+    // Transport Layer: Web Bluetooth (BLE) + Web Serial (USB)
+    // =========================================================================
+    function handleIncomingLine(line) {
+      line = line.trim();
+      if (!line) return;
+      if (line.startsWith('STATE|')) {
+        const parts = line.split('|');
+        // STATE|status|subtag|accent|icon|mode|rot|timeout|autoSleep|wakeMin|updates|hasPic|hasCanvas|wakeReason|remain|msg
+        if (parts.length >= 16) {
+          $('statWake').textContent = parts[13];
+          $('statUpdates').textContent = `#${parts[10]} / ${parts[14]}s`;
+          $('orientLabel').textContent = parts[6] === '1' ? 'Landscape (180°)' : 'Landscape';
+          $('inpTimeout').value = parts[7];
+          $('inpWakeInterval').value = parts[9];
+        }
+        log(`Device synced: wake=${parts[13] || '?'}, updates=#${parts[10] || '?'}`);
+      } else if (line.startsWith('EVENT|')) {
+        const ev = line.slice(6);
+        log(`Device event: ${ev}`);
+        if (ev === 'REFRESHING') setConnectedUI('Refreshing E-Paper...', true);
+        if (ev === 'UPDATED') setConnectedUI(transport === 'ble' ? 'BLE Connected' : 'USB Connected', false);
+        if (ev === 'SLEEPING') {
+          log('Device entered deep sleep (~30 uA). Flip switch or press button to wake.');
+        }
+      } else {
+        log(`RX: ${line}`);
+      }
+    }
+
+    function onRxChunk(text) {
+      rxLineBuf += text;
+      let nl;
+      while ((nl = rxLineBuf.indexOf('\n')) >= 0) {
+        const line = rxLineBuf.slice(0, nl);
+        rxLineBuf = rxLineBuf.slice(nl + 1);
+        handleIncomingLine(line);
+      }
+    }
+
+    async function sendRawText(str) {
+      const bytes = new TextEncoder().encode(str);
+      if (transport === 'ble' && bleRx) {
+        const chunkSize = 160;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const slice = bytes.slice(i, i + chunkSize);
+          if (bleRx.writeValueWithResponse) {
+            await bleRx.writeValueWithResponse(slice);
+          } else {
+            await bleRx.writeValue(slice);
+          }
+        }
+      } else if (transport === 'usb' && usbWriter) {
+        await usbWriter.write(bytes);
+      } else {
+        throw new Error('Not connected');
+      }
+    }
+
+    async function sendCommand(cmd) {
+      await sendRawText(cmd.endsWith('\n') ? cmd : cmd + '\n');
+    }
+
+    async function connectBle() {
+      if (!navigator.bluetooth) {
+        alert('Web Bluetooth is not supported in this browser. Use Chrome or Edge (on PC/Android) or Bluefy on iOS.');
+        return;
+      }
+      try {
+        setConnectedUI('Scanning BLE...', true);
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'DOOR' }, { services: [NUS_SERVICE] }],
+          optionalServices: [NUS_SERVICE]
+        });
+        bleDevice.addEventListener('gattserverdisconnected', () => {
+          transport = null; bleRx = null; bleTx = null;
+          setConnectedUI(null);
+          log('Bluetooth disconnected.');
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        bleRx = await service.getCharacteristic(NUS_RX);
+        bleTx = await service.getCharacteristic(NUS_TX);
+        await bleTx.startNotifications();
+        bleTx.addEventListener('characteristicvaluechanged', e => {
+          onRxChunk(new TextDecoder().decode(e.target.value));
+        });
+
+        transport = 'ble';
+        setConnectedUI('BLE Connected', false);
+        log(`Connected over Bluetooth to ${bleDevice.name || 'DOOR-DISPLAY'}.`);
+        await sendCommand('GET');
+      } catch (err) {
+        setConnectedUI(null);
+        log(`BLE connect canceled/failed: ${err.message}`);
+      }
+    }
+
+    async function connectUsb() {
+      if (!navigator.serial) {
+        alert('Web Serial is not supported in this browser. Use Chrome or Edge on desktop.');
+        return;
+      }
+      try {
+        setConnectedUI('Opening USB...', true);
+        usbPort = await navigator.serial.requestPort();
+        await usbPort.open({ baudRate: 115200 });
+        usbWriter = usbPort.writable.getWriter();
+        usbReader = usbPort.readable.getReader();
+        usbReadAbort = false;
+        transport = 'usb';
+        setConnectedUI('USB Connected', false);
+        log('Connected over USB-C Serial (115200 baud).');
+
+        // Background read loop
+        (async () => {
+          const dec = new TextDecoder();
+          try {
+            while (!usbReadAbort) {
+              const { value, done } = await usbReader.read();
+              if (done) break;
+              if (value) onRxChunk(dec.decode(value));
+            }
+          } catch (_) {}
+          if (transport === 'usb') {
+            transport = null;
+            setConnectedUI(null);
+            log('USB disconnected (device may have entered deep sleep).');
+          }
+        })();
+
+        await sendCommand('GET');
+      } catch (err) {
+        setConnectedUI(null);
+        log(`USB connect canceled/failed: ${err.message}`);
+      }
+    }
+
+    async function disconnectAll() {
+      try {
+        if (transport === 'ble' && bleDevice?.gatt?.connected) {
+          bleDevice.gatt.disconnect();
+        }
+        if (transport === 'usb') {
+          usbReadAbort = true;
+          try { await usbReader?.cancel(); } catch (_) {}
+          try { usbReader?.releaseLock(); } catch (_) {}
+          try { usbWriter?.releaseLock(); } catch (_) {}
+          try { await usbPort?.close(); } catch (_) {}
+        }
+      } finally {
+        transport = null; bleRx = null; bleTx = null; usbPort = null; usbWriter = null; usbReader = null;
+        setConnectedUI(null);
+        log('Disconnected.');
+      }
+    }
+
+    // =========================================================================
+    // Sending Messages, Small Pictures & Full Canvases
+    // =========================================================================
+    function sanitizeField(s) {
+      return (s || '').replace(/\|/g, '/').replace(/\r/g, '').replace(/\n/g, '~');
+    }
+
+    async function sendCurrentToDisplay(sleepAfter) {
+      if (!transport || isSending) return;
+      isSending = true;
+      setConnectedUI('Sending...', true);
+      setProgress(5);
+
+      try {
+        await sendCommand(sleepAfter ? 'SLEEP_AFTER' : 'STAY');
+
+        if (activeTab === 'notice') {
+          const status = sanitizeField($('inpStatus').value.trim() || 'STATUS');
+          const subtag = sanitizeField($('inpSubtag').value.trim());
+          const accent = $('inpAccent').value;
+          const icon   = $('inpIcon').value;
+          const mode   = $('inpLayout').value;
+          const msg    = sanitizeField($('inpMessage').value.trim());
+          setProgress(50);
+          await sendCommand(`SET|${status}|${subtag}|${accent}|${icon}|${mode}|${msg}`);
+          setProgress(100);
+          log('Sent Door Notice text update.');
+        } else if (activeTab === 'picmsg') {
+          // 1) Stream 96x96 small picture in 4-row batches (96 bytes binary -> 128 chars base64 per packet!)
+          await sendCommand('PIC_START');
+          const batchRows = 4;
+          for (let row = 0; row < PIC_H; row += batchRows) {
+            const count = Math.min(batchRows, PIC_H - row);
+            const b64 = packRowsToBase64(picPixels, PIC_W, row, count);
+            await sendCommand(`PB|${row}|${b64}`);
+            setProgress(Math.round(((row + count) / PIC_H) * 85));
+          }
+          await sendCommand('PIC_END');
+
+          // 2) Send accompanying status & message in Mode 2
+          const status = sanitizeField($('inpPicStatus').value.trim() || 'NOTICE');
+          const subtag = sanitizeField($('inpPicSubtag').value.trim());
+          const accent = $('inpPicAccent').value;
+          const msg    = sanitizeField($('inpPicMsg').value.trim());
+          await sendCommand(`SET|${status}|${subtag}|${accent}|0|2|${msg}`);
+          setProgress(100);
+          log('Sent 96x96 4-color picture + message!');
+        } else {
+          // Stream full 250x122 4-color canvas in 2-row batches (126 bytes -> 168 chars base64)
+          await sendCommand('IMG_START');
+          const batchRows = 2;
+          for (let row = 0; row < DISP_H; row += batchRows) {
+            const count = Math.min(batchRows, DISP_H - row);
+            const b64 = packRowsToBase64(fullPixels, DISP_W, row, count);
+            await sendCommand(`IB|${row}|${b64}`);
+            setProgress(Math.round(((row + count) / DISP_H) * 95));
+          }
+          await sendCommand('IMG_END');
+          setProgress(100);
+          log('Sent full 250x122 4-color picture!');
+        }
+      } catch (err) {
+        log(`Send error: ${err.message}`);
+        setConnectedUI(transport === 'ble' ? 'BLE Connected' : 'USB Connected', false);
+      } finally {
+        isSending = false;
+        setTimeout(() => setProgress(null), 1200);
+      }
+    }
+
+    // =========================================================================
+    // Event Wiring
+    // =========================================================================
+    $('btnBle').addEventListener('click', connectBle);
+    $('btnUsb').addEventListener('click', connectUsb);
+    $('btnDisconnect').addEventListener('click', disconnectAll);
+
+    $('btnSendSleep').addEventListener('click', () => sendCurrentToDisplay(true));
+    $('btnSendStay').addEventListener('click',  () => sendCurrentToDisplay(false));
+    $('btnFlip').addEventListener('click',      () => sendCommand('FLIP').catch(e => log(e.message)));
+    $('btnSleepNow').addEventListener('click',  () => sendCommand('SLEEP').catch(e => log(e.message)));
+    $('btnStayAwake').addEventListener('click', () => sendCommand('STAY').catch(e => log(e.message)));
+    $('btnSavePower').addEventListener('click', async () => {
+      try {
+        await sendCommand(`TIMEOUT:${$('inpTimeout').value}`);
+        await sendCommand(`WAKE:${$('inpWakeInterval').value}`);
+        log('Saved wake window & timer settings to flash.');
+      } catch (e) { log(e.message); }
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        $(`tab-${activeTab}`).classList.add('active');
+        renderLivePreview();
+      });
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[parseInt(btn.dataset.preset, 10)];
+        $('inpStatus').value = p.status;
+        $('inpSubtag').value = p.subtag;
+        $('inpAccent').value = String(p.accent);
+        $('inpIcon').value   = String(p.icon);
+        renderLivePreview();
+      });
+    });
+
+    // Live preview updates on form edits
+    ['inpStatus','inpSubtag','inpLayout','inpAccent','inpIcon','inpMessage',
+     'inpPicStatus','inpPicSubtag','inpPicAccent','inpPicMsg'].forEach(id => {
+      $(id).addEventListener('input', renderLivePreview);
+      $(id).addEventListener('change', renderLivePreview);
+    });
+
+    // Swatches
+    document.querySelectorAll('#picSwatches .swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#picSwatches .swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        picBrushColor = parseInt(sw.dataset.c, 10);
+      });
+    });
+    document.querySelectorAll('#fullSwatches .swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#fullSwatches .swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        fullBrushColor = parseInt(sw.dataset.c, 10);
+      });
+    });
+
+    // Small Picture upload & adjustments
+    function reprocessPic() {
+      $('picZoomVal').textContent = `${parseFloat($('picZoom').value).toFixed(2)}x`;
+      $('picBrightVal').textContent = $('picBright').value;
+      $('picContrastVal').textContent = parseFloat($('picContrast').value).toFixed(2);
+      if (!picSourceImg) return;
+      ditherImageToPixels(
+        picSourceImg, picPixels, PIC_W, PIC_H,
+        parseFloat($('picZoom').value),
+        parseFloat($('picBright').value),
+        parseFloat($('picContrast').value),
+        $('picDither').value
+      );
+      paintPixelsToCanvas(picPixels, picCtx, PIC_W, PIC_H);
+      renderLivePreview();
+    }
+    ['picZoom', 'picBright', 'picContrast', 'picDither'].forEach(id => $(id).addEventListener('input', reprocessPic));
+
+    $('btnUploadPic').addEventListener('click', () => $('picFileInput').click());
+    $('picFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => { picSourceImg = img; reprocessPic(); URL.revokeObjectURL(img.src); };
+      img.src = URL.createObjectURL(file);
+    });
+
+    $('selSticker').addEventListener('change', e => {
+      if (e.target.value) { drawSticker(e.target.value); e.target.value = ''; }
+    });
+
+    $('btnClearPic').addEventListener('click', () => {
+      picSourceImg = null;
+      picPixels.fill(0);
+      paintPixelsToCanvas(picPixels, picCtx, PIC_W, PIC_H);
+      renderLivePreview();
+    });
+
+    // Full Picture upload & adjustments
+    function reprocessFull() {
+      $('fullZoomVal').textContent = `${parseFloat($('fullZoom').value).toFixed(2)}x`;
+      $('fullBrightVal').textContent = $('fullBright').value;
+      $('fullContrastVal').textContent = parseFloat($('fullContrast').value).toFixed(2);
+      if (!fullSourceImg) return;
+      ditherImageToPixels(
+        fullSourceImg, fullPixels, DISP_W, DISP_H,
+        parseFloat($('fullZoom').value),
+        parseFloat($('fullBright').value),
+        parseFloat($('fullContrast').value),
+        $('fullDither').value
+      );
+      paintPixelsToCanvas(fullPixels, fullCtx, DISP_W, DISP_H);
+      renderLivePreview();
+    }
+    ['fullZoom', 'fullBright', 'fullContrast', 'fullDither'].forEach(id => $(id).addEventListener('input', reprocessFull));
+
+    $('btnUploadFull').addEventListener('click', () => $('fullFileInput').click());
+    $('fullFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => { fullSourceImg = img; reprocessFull(); URL.revokeObjectURL(img.src); };
+      img.src = URL.createObjectURL(file);
+    });
+
+    $('btnClearFull').addEventListener('click', () => {
+      fullSourceImg = null;
+      fullPixels.fill(0);
+      paintPixelsToCanvas(fullPixels, fullCtx, DISP_W, DISP_H);
+      renderLivePreview();
+    });
+
+    $('btnStampText').addEventListener('click', () => {
+      const txt = $('inpStampText').value.trim();
+      if (!txt) return;
+      const sz = parseInt($('inpStampSize').value, 10);
+      const tmp = document.createElement('canvas');
+      tmp.width = DISP_W; tmp.height = DISP_H;
+      const g = tmp.getContext('2d');
+      paintPixelsToCanvas(fullPixels, g, DISP_W, DISP_H);
+      // Draw crisp banner pill in bottom half
+      g.fillStyle = PALETTE[0].hex;
+      g.fillRect(10, DISP_H - sz - 18, DISP_W - 20, sz + 12);
+      g.strokeStyle = PALETTE[1].hex;
+      g.lineWidth = 2;
+      g.strokeRect(10, DISP_H - sz - 18, DISP_W - 20, sz + 12);
+      g.fillStyle = PALETTE[fullBrushColor].hex;
+      g.font = `bold ${sz}px sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(txt, DISP_W / 2, DISP_H - sz / 2 - 12);
+
+      const d = g.getImageData(0, 0, DISP_W, DISP_H).data;
+      for (let i = 0; i < DISP_W * DISP_H; i++) {
+        fullPixels[i] = nearestPalette(d[i*4], d[i*4+1], d[i*4+2]);
+      }
+      paintPixelsToCanvas(fullPixels, fullCtx, DISP_W, DISP_H);
+      renderLivePreview();
+    });
+
+    // Init default sticker & full canvas welcome art
+    drawSticker('coffee');
+    (() => {
+      const c = document.createElement('canvas');
+      c.width = DISP_W; c.height = DISP_H;
+      const g = c.getContext('2d');
+      g.fillStyle = PALETTE[0].hex; g.fillRect(0, 0, DISP_W, DISP_H);
+      g.fillStyle = PALETTE[2].hex; g.fillRect(0, 0, DISP_W, 38);
+      g.fillStyle = PALETTE[1].hex; g.fillRect(0, 38, DISP_W, 3);
+      g.fillStyle = PALETTE[1].hex; g.font = 'bold 20px sans-serif'; g.fillText('DOOR // CANVAS', 16, 26);
+      g.fillStyle = PALETTE[3].hex; g.font = 'bold 14px sans-serif'; g.fillText('Upload a photo or draw here!', 16, 68);
+      g.fillStyle = PALETTE[1].hex; g.font = '13px monospace'; g.fillText('4-color B / W / R / Y dithering', 16, 94);
+      const d = g.getImageData(0, 0, DISP_W, DISP_H).data;
+      for (let i = 0; i < DISP_W * DISP_H; i++) {
+        fullPixels[i] = nearestPalette(d[i*4], d[i*4+1], d[i*4+2]);
+      }
+      paintPixelsToCanvas(fullPixels, fullCtx, DISP_W, DISP_H);
+    })();
+    renderLivePreview();
+  </script>
+</body>
+</html>
